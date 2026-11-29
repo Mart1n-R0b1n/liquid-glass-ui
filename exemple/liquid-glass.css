@@ -23,7 +23,6 @@
   /* fond et verre (lus par liquid-glass.js) */
   --lg-blob-1: rgba(123, 92, 255, .85);
   --lg-blob-2: rgba(44, 107, 255, .85);
-  --lg-ribbon: rgba(44, 107, 255, .85);
   --lg-glass-tint: #ffffff;
   --lg-glass-tint-amount: .1;
   --lg-glass-veil: #f6f9ff;
@@ -61,7 +60,6 @@
     --lg-media-shadow: 0 24px 48px -24px rgba(0, 0, 0, .7);
     --lg-blob-1: rgba(123, 92, 255, .55);
     --lg-blob-2: rgba(44, 107, 255, .5);
-    --lg-ribbon: rgba(80, 130, 255, .5);
     --lg-glass-tint: #0e1628;
     --lg-glass-tint-amount: .3;
     --lg-glass-veil: #0c1426;

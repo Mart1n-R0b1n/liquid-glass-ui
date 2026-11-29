@@ -64,7 +64,6 @@
     theme.pageRGB = toRGB(theme.page);
     theme.blob1 = v('--lg-blob-1', 'rgba(123,92,255,.85)');
     theme.blob2 = v('--lg-blob-2', 'rgba(44,107,255,.85)');
-    theme.ribbon = v('--lg-ribbon', 'rgba(44,107,255,.85)');
     theme.tint = toRGB(v('--lg-glass-tint', '#ffffff'));
     theme.tintAmt = parseFloat(v('--lg-glass-tint-amount', '0.1'));
     theme.veil = toRGB(v('--lg-glass-veil', '#f6f9ff'));
@@ -86,11 +85,6 @@
     };
     blob(w * (0.22 + 0.04 * s), h * (0.3 + 0.03 * k), R * 0.45, theme.blob1);
     blob(w * (0.78 - 0.04 * k), h * (0.7 + 0.03 * s), R * 0.5, theme.blob2);
-    ctx.save(); ctx.translate(w / 2, h / 2); ctx.rotate(-0.44);
-    ctx.fillStyle = theme.ribbon;
-    const D = Math.hypot(w, h);
-    for (let x = -D; x < D; x += 120) ctx.fillRect(x + (t * 12) % 120, -D, 16, 2 * D);
-    ctx.restore();
   }
 
   /* ---------- Shader ---------- */
