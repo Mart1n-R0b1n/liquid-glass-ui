@@ -1,13 +1,13 @@
 ---
 name: "liquid-glass-ui"
-description: "Créer un site en vrai Liquid Glass façon Apple à partir de cinq gabarits figés (Vitrine, Application, Texte, Contact, Connexion avec code) : même charte graphique et même disposition pour tous les sites, seuls textes et images changent. Réfraction WebGL partout, thème clair/sombre automatique, barre en haut + tiroir mobile, ressorts, lisibilité à la demande, mise en page sans chevauchement."
+description: "Créer un site en vrai Liquid Glass façon Apple à partir de dix gabarits figés (Vitrine, Application, Texte, Contact, Connexion avec code, Galerie, Articles, Tarifs, FAQ, Libre à blocs au choix), jusqu'à 10 pages dans le menu : même charte graphique et même disposition pour tous les sites. Réfraction WebGL partout, thème clair/sombre automatique, barre en haut + tiroir mobile, ressorts, lisibilité à la demande, mise en page sans chevauchement."
 ---
 
 # Liquid Glass UI : kit figé
 
 À utiliser quand l'utilisateur veut un site ou une interface « liquid glass ».
 
-**Règle d'or : on ne dessine rien.** Tous les sites faits avec ce skill, par n'importe quelle instance de Claude, ont exactement la même charte graphique et la même disposition. On choisit un gabarit, on le copie, et on ne change **que les textes et les images**. Un script vérifie le résultat.
+**Règle d'or : on ne dessine rien.** Tous les sites faits avec ce skill, par n'importe quelle instance de Claude, ont exactement la même charte graphique et la même disposition. On choisit un gabarit par page, on le copie, et on ne change **que les textes et les images** (le gabarit « Libre » laisse en plus choisir ses blocs). Un script vérifie le résultat.
 
 ## Fichiers du skill
 - `gabarits/vitrine.html` : site de présentation (accueil, services, à propos, contact).
@@ -15,6 +15,11 @@ description: "Créer un site en vrai Liquid Glass façon Apple à partir de cinq
 - `gabarits/texte.html` : page de texte (mentions légales, confidentialité, article).
 - `gabarits/contact.html` : formulaire de contact + coordonnées.
 - `gabarits/connexion.html` : écran de code à 4 chiffres (OTP) animé.
+- `gabarits/galerie.html` : grille d'images avec titre et légende (portfolio, produits, photos).
+- `gabarits/articles.html` : liste d'articles ou d'actualités (image, date, titre, résumé, lien).
+- `gabarits/tarifs.html` : formules côte à côte (nom, prix, avantages, bouton).
+- `gabarits/faq.html` : questions et réponses, toutes visibles.
+- `gabarits/libre.html` : page propre au site, composée avec les blocs du kit.
 - `liquid-glass.css` : charte graphique complète (couleurs claires et sombres, polices, tailles, espacements, composants, points de rupture). **Figé.**
 - `liquid-glass.js` : moteur de rendu (réfraction WebGL, aberration, liseré, ressorts, lisibilité, tiroir, garde anti-chevauchement) et montage automatique. **Figé.**
 - `liquid-glass-fonts.css` : polices Outfit et Figtree intégrées (WOFF2 en data-URI, licence SIL OFL 1.1). **Figé.**
@@ -27,24 +32,42 @@ description: "Créer un site en vrai Liquid Glass façon Apple à partir de cinq
    - « Application » pour un outil où l'on consulte ou gère des données (tableau de bord, gestion, suivi) ;
    - « Texte » pour les mentions légales, la confidentialité ou un article ;
    - « Contact » pour la page de contact ;
-   - « Connexion » pour la saisie d'un code reçu (vérification, connexion en deux étapes).
-   - Un site vitrine type : `index.html` (Vitrine) + `contact.html` (Contact) + `mentions-legales.html` (Texte). Les liens du menu et du pied de page pointent vers ces fichiers.
+   - « Connexion » pour la saisie d'un code reçu (vérification, connexion en deux étapes) ;
+   - « Galerie », « Articles », « Tarifs », « FAQ » pour les pages de ces types ;
+   - « Libre » pour toute autre page (voir « Page libre »). Préférer un gabarit dédié quand il convient.
+   - Un gabarit peut servir à plusieurs pages d'un même site. Chaque article d'une liste est une page « Texte ».
+   - Un site vitrine type : `index.html` (Vitrine) + `contact.html` (Contact) + `mentions-legales.html` (Texte). Les liens du menu et du pied de page pointent vers ces fichiers. La page d'accueil s'appelle toujours `index.html`.
    - Si la demande ne permet pas de choisir, demander à l'utilisateur. Ne jamais mélanger deux gabarits dans une page.
-2. **Créer le dossier du site** : copier le gabarit en `index.html` (une page par fichier si plusieurs pages, chacune copiée d'un gabarit), copier `liquid-glass.css`, `liquid-glass.js`, `liquid-glass-fonts.css` et le dossier `images/` à côté, **sans les modifier**.
+2. **Écrire d'abord la barre et le pied de page du site** (nom, logo, menu, action, liens de pied de page) puis les recopier à l'identique dans toutes les pages (voir « Menu et pages »).
+   **Créer le dossier du site** : copier le gabarit en `index.html` (une page par fichier si plusieurs pages, chacune copiée d'un gabarit), copier `liquid-glass.css`, `liquid-glass.js`, `liquid-glass-fonts.css` et le dossier `images/` à côté, **sans les modifier**.
 3. **Remplacer uniquement le contenu**, dans la langue de l'utilisateur (français s'il écrit en français) :
    - les textes entre les balises (titres, paragraphes, liens, libellés de boutons, valeurs, « Aller au contenu », « Rechercher ») ;
-   - les libellés invisibles : `aria-label` (navigation, bouton menu) et, sur le bouton menu, `data-open-label`, `data-close-label`, `data-nav-label` ;
+   - les libellés invisibles : `aria-label` (navigation, bouton menu) et, sur le bouton menu, `data-open-label`, `data-close-label`, `data-nav-label`, `data-more-label` (texte du bouton « Plus ») ;
    - `<title>` et `<meta name="description" content>` ;
    - les images : attribut `src` (fichier de l'utilisateur ou image adaptée dans `images/`) et `alt` (description réelle ; `alt=""` pour un logo ou une icône décorative) ;
    - les destinations des liens (`href`), l'`action` des formulaires, le `placeholder` du champ de recherche, `lang` de la page ;
    - l'état de départ : `aria-current="page"` sur le lien de menu de la page affichée (sur chaque page d'un site à plusieurs pages), `aria-pressed="true"` sur la ligne sélectionnée au départ (une seule) ;
-   - le nombre d'éléments marqués `data-repeat` (liens du menu, cartes, avantages, indicateurs, lignes, propriétés, liens du pied de page) : dupliquer ou retirer un élément en gardant exactement sa structure. Au moins un élément par liste.
-   - seule balise ajoutable : dans un paragraphe courant de la page « Texte » (`p.lg-prose`), des liens `<a href>`, `<strong>`, `<em>` et `<br>`, sans `class` ni `style` ;
-4. **Ne rien changer d'autre** : aucune balise, classe, attribut `style`, `<style>`, `<script>`, police, couleur, taille, section, ordre, ni CSS ou JS en plus. Une section du gabarit dont le site n'a pas besoin garde quand même sa place : lui donner un contenu pertinent.
-5. **Vérifier** : `python3 <dossier du skill>/verifier.py <dossier du site>/*.html` doit afficher « Conforme au gabarit. ». Il contrôle la structure, les fichiers figés, les longueurs maximales des textes, le nombre de liens du menu (6 au plus) et la présence des images locales. Sinon, corriger (raccourcir un texte plutôt que toucher au CSS) jusqu'à ce que ce soit le cas.
+   - le nombre d'éléments marqués `data-repeat` (liens du menu, cartes, avantages, indicateurs, lignes, propriétés, visuels, articles, formules, questions, liens du pied de page) : dupliquer ou retirer un élément en gardant exactement sa structure. Au moins un élément par liste.
+   - seule balise ajoutable : dans un paragraphe courant (`p.lg-prose` : pages « Texte », « FAQ » et blocs « Libre »), des liens `<a href>`, `<strong>`, `<em>` et `<br>`, sans `class` ni `style` ;
+4. **Ne rien changer d'autre** (hors choix des blocs d'une page « Libre ») : aucune balise, classe, attribut `style`, `<style>`, `<script>`, police, couleur, taille, section, ordre, ni CSS ou JS en plus. Une section du gabarit dont le site n'a pas besoin garde quand même sa place : lui donner un contenu pertinent.
+5. **Vérifier** : `python3 <dossier du skill>/verifier.py <dossier du site>/*.html` doit afficher « Conforme au gabarit. ». Il contrôle la structure, les fichiers figés, les longueurs maximales des textes, le nombre de liens du menu (10 au plus), la présence des images locales et, entre les pages d'un même dossier, la même barre et le même pied de page. Toujours passer toutes les pages en une seule commande. Sinon, corriger (raccourcir un texte plutôt que toucher au CSS) jusqu'à ce que ce soit le cas.
 6. **Contrôler les deux écrans** dans un navigateur (voir « Contrôle avant livraison »).
 
-Si l'utilisateur demande un changement de charte, de disposition ou un nouveau type de page : expliquer que le skill impose une charte unique, et proposer de modifier le kit lui-même (les fichiers du skill), ce qui changera tous les futurs sites.
+Si l'utilisateur demande un changement de charte, de disposition ou un bloc qui n'existe pas : expliquer que le skill impose une charte unique, et proposer de modifier le kit lui-même (les fichiers du skill), ce qui changera tous les futurs sites.
+
+## Menu et pages
+- Toutes les pages d'un site ont **la même barre et le même pied de page** : on choisit sa page au même endroit partout. Seul `aria-current="page"` change, sur le lien de la page affichée. Les liens utilisent les mêmes destinations partout (`index.html#services`, pas `#` ni une adresse propre à la page).
+- **10 pages au plus dans le menu.** Jusqu'à 6, la barre les montre toutes. À partir de 7, elle montre les **5 premières** puis un bouton **« Plus »** (ajouté par le moteur) qui ouvre un petit panneau avec les autres ; placer les pages importantes en premier. Si la page affichée est dans ce panneau, « Plus » est mis en évidence. Le contenu de la page s'efface pendant que le panneau est ouvert ; Échap, « Plus » ou un clic à côté le ferment.
+- Sur mobile, ou si la barre est trop étroite, le tiroir montre toutes les pages.
+- Un site peut avoir plus de pages que le menu : les autres sont reliées depuis le pied de page ou le contenu (articles, mentions légales).
+
+## Page libre
+`gabarits/libre.html` contient un exemplaire de chaque bloc. Dans `<main>` :
+1. **en premier**, le titre de page, ou à sa place le bloc d'accueil de `gabarits/vitrine.html` (`section.lg-hero`) copié tel quel ;
+2. puis **les blocs voulus**, dans l'ordre et le nombre voulus : cartes, image + texte, galerie, articles, formules, questions, texte, indicateurs, appel à l'action ;
+3. **en dernier**, le pied de page.
+
+Chaque bloc est copié en entier : on n'y change que textes, images, liens et nombre d'éléments `data-repeat`. Pas d'`id`, de classe ou de balise en plus, pas de bloc inventé ni de mélange de deux blocs.
 
 ## Longueurs maximales (vérifiées par `verifier.py`)
 Pour que tous les sites gardent la même mise en page, chaque texte a une longueur maximale (en caractères, espaces comprises) :
@@ -58,11 +81,12 @@ Pour que tous les sites gardent la même mise en page, chaque texte a une longue
 | Chapeau d'accueil | 220 | Paragraphe court (cartes, sections) | 280 |
 | Paragraphe de page de texte | 1200 | Indicateur : libellé / valeur / évolution | 32 / 12 / 32 |
 | Ligne de liste : titre / détail | 40 / 48 | Badge | 14 |
+| Prix d'une formule (valeur d'indicateur) | 12 | Question de la FAQ (titre de carte) | 48 |
 | Pied de page : nom / mentions | 32 / 120 | Libellé de champ | 32 |
 
 Pour un titre ou une phrase à plusieurs états (`data-state`, pages Connexion et Contact), la limite s'applique à chaque état séparément.
 
-Au plus 6 liens dans le menu. Un texte plus long se découpe en plusieurs paragraphes (`data-repeat`) ou se raccourcit.
+Au plus 10 liens dans le menu. Un texte plus long se découpe en plusieurs paragraphes (`data-repeat`) ou se raccourcit.
 
 ## Formulaire de contact
 - Champs fixes : nom, e-mail, sujet, message, tous obligatoires (vérifiés par le navigateur).
@@ -86,9 +110,9 @@ Le point de rupture est **860 px**. Les deux écrans sont réglés par le kit : 
 
 | | Ordinateur (860 px et plus) | Mobile et petite tablette (moins de 860 px) |
 |---|---|---|
-| Menu | barre complète (tiroir seulement si les liens ne tiennent pas) | logo + nom + bouton menu, liens et action dans le tiroir |
+| Menu | barre complète, « Plus » au-delà de 6 pages (tiroir seulement si les liens ne tiennent pas) | logo + nom + bouton menu, liens et action dans le tiroir |
 | Nom long | affiché en entier | raccourci par des points de suspension |
-| Accueil, image + texte, liste + détail, formulaire + coordonnées | côte à côte | l'un sous l'autre |
+| Accueil, image + texte, liste + détail, formulaire + coordonnées, article | côte à côte | l'un sous l'autre |
 | Page de texte, connexion | colonne centrée (780 px / 540 px max) | pleine largeur |
 | Cartes et indicateurs | autant de colonnes que la largeur le permet (260 px et 220 px minimum) | idem, le plus souvent une colonne sur téléphone |
 | Haut de la zone de contenu | coupe sous la barre, jamais derrière | fondu courbe sous la barre, sans coupure nette |
@@ -112,6 +136,10 @@ Un écran tactile large (860 px et plus) a la disposition « ordinateur » avec 
 - **Gabarit Texte** : barre → en-tête (étiquette, titre, date de mise à jour) → panneau de texte (intertitres et paragraphes répétables) → pied de page.
 - **Gabarit Contact** : barre → en-tête → formulaire + panneau de coordonnées (image et liste de propriétés) → pied de page.
 - **Gabarit Connexion** : barre → panneau centré avec le code à 4 chiffres → pied de page.
+- **Gabarits Galerie, Tarifs** : barre → en-tête → grille de cartes (autant de colonnes que la largeur le permet) → pied de page.
+- **Gabarit Articles** : barre → en-tête → une carte par article, image à gauche et texte à droite (l'un sous l'autre sous 860 px) → pied de page.
+- **Gabarit FAQ** : barre → en-tête → une carte par question → pied de page.
+- **Gabarit Libre** : barre → en-tête ou bloc d'accueil → blocs au choix → pied de page.
 - **Zone de contenu** : elle défile sous la barre, jamais derrière (rien ne passe sous le verre de la barre). Sur mobile (< 860 px), pas de coupure nette : les éléments qui montent s'effacent en fondu (24 px) en suivant la courbure du bas de la barre, texte et images (masque CSS) comme surfaces de verre (shader). La disposition au repos est inchangée.
 - **Tout texte est posé sur du verre** (barre, panneaux, cartes, en-têtes de section, pied de page) : la lisibilité automatique s'applique donc à tous les textes. Seules les images sont posées directement sur le fond.
 - **Thème clair ou sombre automatique** selon le réglage de l'appareil (`prefers-color-scheme`) ; bascule en direct si l'utilisateur change de réglage. Les deux palettes sont dans `liquid-glass.css`, le moteur les lit (fond, teinte du verre, voile, liseré, ombre).
@@ -161,6 +189,7 @@ Partout (chaque page) : `verifier.py` conforme, aucune erreur console, `LiquidGl
 
 **Ordinateur** (1024 et 1280 px) :
 - barre complète sur une ligne, rien qui dépasse ;
+- plus de 6 pages : 5 liens puis « Plus » ; son panneau montre les autres et se ferme avec « Plus », Échap ou un clic à côté ;
 - blocs côte à côte, survol des surfaces ;
 - le contenu défile sous la barre sans passer derrière.
 
@@ -179,4 +208,5 @@ Si un point ne peut pas être contrôlé (pas de navigateur, pas de téléphone 
 - « Identique » veut dire même charte et même disposition. Des textes plus longs changent les retours à la ligne et peuvent faire passer la barre en tiroir plus tôt.
 - Les polices intégrées couvrent les alphabets latins ; un texte en grec, cyrillique, arabe, etc. s'affiche avec la police du système.
 - Le verre ne réfracte que le fond du moteur, pas les images de la page.
-- Le kit a cinq gabarits. Pour un autre type de page (boutique, galerie, blog avec liste d'articles, inscription avec mot de passe…), le dire et proposer d'ajouter un gabarit figé au kit.
+- Le kit a dix gabarits. Pour un besoin que les blocs ne couvrent pas (panier, inscription avec mot de passe, carte, vidéo…), le dire et proposer d'ajouter un gabarit ou un bloc figé au kit.
+- La FAQ ne se replie pas, la galerie n'agrandit pas les images, les listes ne filtrent pas.

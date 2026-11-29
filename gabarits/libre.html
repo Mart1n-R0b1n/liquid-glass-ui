@@ -1,0 +1,243 @@
+<!doctype html>
+<!-- GABARIT LIBRE (figé). On ne change QUE : les textes, les attributs src/alt des images,
+     les href des liens, title/description, et le nombre de répétitions des éléments data-repeat.
+     Blocs au choix : après le titre de page (ou le bloc d'accueil de la Vitrine, en premier), garder,
+     retirer, répéter et réordonner les blocs ci-dessous, sans en modifier un. Le pied de page reste à la fin. -->
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <title>Titre de la page — Nom du site</title>
+  <meta name="description" content="Une phrase qui présente le site.">
+  <link rel="stylesheet" href="liquid-glass-fonts.css">
+  <link rel="stylesheet" href="liquid-glass.css">
+  <script src="liquid-glass.js" defer></script>
+</head>
+<body data-lg-template="libre">
+  <a class="lg-skip" href="#contenu">Aller au contenu</a>
+
+  <header class="lg-topbar lg-glass" data-no-overlap>
+    <a class="lg-brand" href="index.html">
+      <img class="lg-brand__logo" src="images/logo.svg" alt="">
+      <span class="lg-brand__name">Nom du site</span>
+    </a>
+    <nav class="lg-nav" aria-label="Navigation principale">
+      <ul class="lg-nav__list">
+        <li data-repeat><a class="lg-nav__link" href="index.html">Accueil</a></li>
+        <li data-repeat><a class="lg-nav__link" href="index.html#services">Services</a></li>
+        <li data-repeat><a class="lg-nav__link" href="index.html#apropos">À propos</a></li>
+        <li data-repeat><a class="lg-nav__link" href="contact.html">Contact</a></li>
+      </ul>
+    </nav>
+    <a class="lg-btn lg-btn--primary lg-topbar__cta" href="contact.html">Action principale</a>
+    <button class="lg-menu-btn" type="button" aria-expanded="false" aria-controls="lg-drawer" aria-label="Ouvrir le menu" data-open-label="Ouvrir le menu" data-close-label="Fermer le menu" data-nav-label="Menu" data-more-label="Plus"><span></span><span></span></button>
+  </header>
+  <div class="lg-drawer lg-glass" id="lg-drawer" data-overlap-ok></div>
+
+  <main class="lg-main" id="contenu" data-lg-scroll>
+    <div class="lg-section__head lg-glass">
+      <p class="lg-eyebrow">Étiquette</p>
+      <h1 class="lg-title">Titre de la page</h1>
+      <p class="lg-text">Une phrase qui présente la page.</p>
+    </div>
+
+    <section class="lg-section">
+      <div class="lg-section__head lg-glass">
+        <h2 class="lg-h2">Titre de la section</h2>
+        <p class="lg-text">Une phrase d'introduction pour la liste qui suit.</p>
+      </div>
+      <ul class="lg-grid">
+        <li class="lg-card lg-glass" data-repeat>
+          <img class="lg-card__icon" src="images/icone.svg" alt="">
+          <h3 class="lg-h3">Premier point</h3>
+          <p class="lg-text">Une ou deux phrases qui décrivent ce point.</p>
+        </li>
+        <li class="lg-card lg-glass" data-repeat>
+          <img class="lg-card__icon" src="images/icone.svg" alt="">
+          <h3 class="lg-h3">Deuxième point</h3>
+          <p class="lg-text">Une ou deux phrases qui décrivent ce point.</p>
+        </li>
+        <li class="lg-card lg-glass" data-repeat>
+          <img class="lg-card__icon" src="images/icone.svg" alt="">
+          <h3 class="lg-h3">Troisième point</h3>
+          <p class="lg-text">Une ou deux phrases qui décrivent ce point.</p>
+        </li>
+      </ul>
+    </section>
+
+    <section class="lg-split">
+      <figure class="lg-split__media">
+        <img src="images/image.svg" alt="Description de l'image secondaire">
+      </figure>
+      <div class="lg-split__text lg-glass">
+        <p class="lg-eyebrow">Petite étiquette</p>
+        <h2 class="lg-h2">Un titre qui accompagne l'image</h2>
+        <p class="lg-text">Un paragraphe qui développe l'idée avec un peu plus de détails.</p>
+        <ul class="lg-checks">
+          <li data-repeat>Un avantage concret</li>
+          <li data-repeat>Un deuxième avantage</li>
+          <li data-repeat>Un troisième avantage</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="lg-section">
+      <div class="lg-section__head lg-glass">
+        <h2 class="lg-h2">Titre de la galerie</h2>
+        <p class="lg-text">Une phrase d'introduction.</p>
+      </div>
+      <ul class="lg-grid">
+        <li class="lg-card lg-glass" data-repeat>
+          <img class="lg-card__media" src="images/image.svg" alt="Description de l'image">
+          <h3 class="lg-h3">Premier visuel</h3>
+          <p class="lg-text">Une courte légende.</p>
+        </li>
+        <li class="lg-card lg-glass" data-repeat>
+          <img class="lg-card__media" src="images/image.svg" alt="Description de l'image">
+          <h3 class="lg-h3">Deuxième visuel</h3>
+          <p class="lg-text">Une courte légende.</p>
+        </li>
+        <li class="lg-card lg-glass" data-repeat>
+          <img class="lg-card__media" src="images/image.svg" alt="Description de l'image">
+          <h3 class="lg-h3">Troisième visuel</h3>
+          <p class="lg-text">Une courte légende.</p>
+        </li>
+      </ul>
+    </section>
+
+    <section class="lg-section">
+      <div class="lg-section__head lg-glass">
+        <h2 class="lg-h2">Titre des articles</h2>
+        <p class="lg-text">Une phrase d'introduction.</p>
+      </div>
+      <ul class="lg-articles">
+        <li class="lg-card lg-article lg-glass" data-repeat>
+          <img class="lg-card__media" src="images/image.svg" alt="Description de l'image">
+          <div class="lg-article__body">
+            <p class="lg-eyebrow">Date</p>
+            <h3 class="lg-h3">Premier article</h3>
+            <p class="lg-text">Un résumé en une ou deux phrases.</p>
+            <a class="lg-btn lg-btn--primary" href="texte.html">Lire</a>
+          </div>
+        </li>
+        <li class="lg-card lg-article lg-glass" data-repeat>
+          <img class="lg-card__media" src="images/image.svg" alt="Description de l'image">
+          <div class="lg-article__body">
+            <p class="lg-eyebrow">Date</p>
+            <h3 class="lg-h3">Deuxième article</h3>
+            <p class="lg-text">Un résumé en une ou deux phrases.</p>
+            <a class="lg-btn lg-btn--primary" href="texte.html">Lire</a>
+          </div>
+        </li>
+      </ul>
+    </section>
+
+    <section class="lg-section">
+      <div class="lg-section__head lg-glass">
+        <h2 class="lg-h2">Titre des formules</h2>
+        <p class="lg-text">Une phrase d'introduction.</p>
+      </div>
+      <ul class="lg-grid">
+        <li class="lg-card lg-glass" data-repeat>
+          <h3 class="lg-h3">Première formule</h3>
+          <p class="lg-stat__value">10 €</p>
+          <p class="lg-text">Pour qui est cette formule.</p>
+          <ul class="lg-checks">
+            <li data-repeat>Un avantage concret</li>
+            <li data-repeat>Un deuxième avantage</li>
+          </ul>
+          <a class="lg-btn lg-btn--primary" href="contact.html">Choisir</a>
+        </li>
+        <li class="lg-card lg-glass" data-repeat>
+          <h3 class="lg-h3">Deuxième formule</h3>
+          <p class="lg-stat__value">20 €</p>
+          <p class="lg-text">Pour qui est cette formule.</p>
+          <ul class="lg-checks">
+            <li data-repeat>Un avantage concret</li>
+            <li data-repeat>Un deuxième avantage</li>
+          </ul>
+          <a class="lg-btn lg-btn--primary" href="contact.html">Choisir</a>
+        </li>
+        <li class="lg-card lg-glass" data-repeat>
+          <h3 class="lg-h3">Troisième formule</h3>
+          <p class="lg-stat__value">30 €</p>
+          <p class="lg-text">Pour qui est cette formule.</p>
+          <ul class="lg-checks">
+            <li data-repeat>Un avantage concret</li>
+            <li data-repeat>Un deuxième avantage</li>
+          </ul>
+          <a class="lg-btn lg-btn--primary" href="contact.html">Choisir</a>
+        </li>
+      </ul>
+    </section>
+
+    <section class="lg-section">
+      <div class="lg-section__head lg-glass">
+        <h2 class="lg-h2">Titre des questions</h2>
+        <p class="lg-text">Une phrase d'introduction.</p>
+      </div>
+      <ul class="lg-faq">
+        <li class="lg-card lg-glass" data-repeat>
+          <h3 class="lg-h3">Première question ?</h3>
+          <p class="lg-prose" data-repeat>Une réponse claire en quelques phrases.</p>
+        </li>
+        <li class="lg-card lg-glass" data-repeat>
+          <h3 class="lg-h3">Deuxième question ?</h3>
+          <p class="lg-prose" data-repeat>Une réponse claire en quelques phrases.</p>
+        </li>
+        <li class="lg-card lg-glass" data-repeat>
+          <h3 class="lg-h3">Troisième question ?</h3>
+          <p class="lg-prose" data-repeat>Une réponse claire en quelques phrases.</p>
+        </li>
+      </ul>
+    </section>
+
+    <article class="lg-panel lg-doc lg-glass">
+      <section class="lg-doc__section" data-repeat>
+        <h2 class="lg-h3">Premier intertitre</h2>
+        <p class="lg-prose" data-repeat>Un paragraphe de texte courant. Il peut contenir des liens et des mots mis en valeur.</p>
+        <p class="lg-prose" data-repeat>Un second paragraphe qui complète le premier avec quelques précisions utiles.</p>
+      </section>
+      <section class="lg-doc__section" data-repeat>
+        <h2 class="lg-h3">Deuxième intertitre</h2>
+        <p class="lg-prose" data-repeat>Un paragraphe de texte courant. Il peut contenir des liens et des mots mis en valeur.</p>
+      </section>
+    </article>
+
+    <ul class="lg-stats">
+      <li class="lg-stat lg-glass" data-repeat>
+        <p class="lg-stat__label">Premier indicateur</p>
+        <p class="lg-stat__value">1 234</p>
+        <p class="lg-stat__delta">+12 % ce mois-ci</p>
+      </li>
+      <li class="lg-stat lg-glass" data-repeat>
+        <p class="lg-stat__label">Deuxième indicateur</p>
+        <p class="lg-stat__value">56 %</p>
+        <p class="lg-stat__delta">+3 points</p>
+      </li>
+      <li class="lg-stat lg-glass" data-repeat>
+        <p class="lg-stat__label">Troisième indicateur</p>
+        <p class="lg-stat__value">78</p>
+        <p class="lg-stat__delta">+5 cette semaine</p>
+      </li>
+    </ul>
+
+    <section class="lg-cta lg-glass">
+      <h2 class="lg-h2">Un dernier appel à l'action</h2>
+      <p class="lg-text">Une phrase qui donne envie de passer à l'action.</p>
+      <a class="lg-btn lg-btn--primary" href="contact.html">Action principale</a>
+    </section>
+
+    <footer class="lg-footer lg-glass">
+      <p class="lg-footer__brand">Nom du site</p>
+      <ul class="lg-footer__links">
+        <li data-repeat><a href="texte.html">Mentions légales</a></li>
+        <li data-repeat><a href="texte.html">Confidentialité</a></li>
+        <li data-repeat><a href="contact.html">Contact</a></li>
+      </ul>
+      <p class="lg-footer__legal">© Année Nom du site. Tous droits réservés.</p>
+    </footer>
+  </main>
+</body>
+</html>

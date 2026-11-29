@@ -3,7 +3,8 @@
 
 Seuls peuvent changer : les textes (dans les limites de longueur de LIMITS), les attributs de contenu
 (src, alt, href, action…) et le nombre de répétitions des éléments data-repeat. Tout le reste (balises, classes, ordre, styles, scripts)
-doit être identique au gabarit. liquid-glass.css, liquid-glass.js et liquid-glass-fonts.css doivent être des copies exactes.
+doit être identique au gabarit. Seul le gabarit « libre » laisse choisir ses blocs, leur ordre et leur nombre.
+Les pages d'un même dossier doivent avoir la même barre (donc le même menu) et le même pied de page. liquid-glass.css, liquid-glass.js et liquid-glass-fonts.css doivent être des copies exactes.
 
 Usage :  python3 verifier.py site/index.html [autre.html …]
          python3 verifier.py --self-test
@@ -12,16 +13,17 @@ Code de sortie 0 = conforme, 1 = non conforme.
 import difflib
 import hashlib
 import pathlib
+import re
 import shutil
 import sys
 import tempfile
 from html.parser import HTMLParser
-from urllib.parse import unquote, urlsplit
+from urllib.parse import unquote, urljoin, urlsplit
 
 SKILL = pathlib.Path(__file__).resolve().parent
 FREE = {'src', 'srcset', 'sizes', 'alt', 'href', 'aria-label', 'title', 'placeholder', 'content',
         'datetime', 'aria-current', 'aria-pressed', 'width', 'height', 'lang', 'action',
-        'data-open-label', 'data-close-label', 'data-nav-label'}
+        'data-open-label', 'data-close-label', 'data-nav-label', 'data-more-label'}
 VOID = {'area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'source', 'track', 'wbr'}
 RAW = {'style', 'script'}
 FROZEN = ('liquid-glass.css', 'liquid-glass.js', 'liquid-glass-fonts.css')
@@ -35,13 +37,14 @@ LIMITS = {
     'lg-row__title': 40, 'lg-row__meta': 48, 'lg-badge': 14,
     'lg-footer__brand': 32, 'lg-footer__legal': 120, 'lg-field__label': 32,
 }
-MENU_MAX = 6  # liens dans la barre
+MENU_MAX = 10  # pages dans le menu ; au-delà de 6, la barre en montre 5 et un bouton « Plus »
+TEMPLATES = ('vitrine', 'application', 'texte', 'contact', 'connexion', 'galerie', 'articles', 'tarifs', 'faq', 'libre')
 INLINE = {'a', 'strong', 'em', 'br'}  # libres dans un p.lg-prose, sans class ni style
 
 
 class Node:
     def __init__(self, tag, attrs):
-        self.tag, self.attrs, self.kids, self.src = tag, attrs, [], ''
+        self.tag, self.attrs, self.kids, self.full, self.text = tag, attrs, [], {}, ''
 
     @property
     def repeat(self):
@@ -61,7 +64,7 @@ class Tree(HTMLParser):
     def handle_starttag(self, tag, attrs):
         kept = tuple(sorted((k, v or '') for k, v in attrs if k not in FREE))
         node = Node(tag, kept)
-        node.src = (dict(attrs).get('src') or '').strip()
+        node.full = {k: v or '' for k, v in attrs}
         parent = self.stack[-1]
         parent.kids.append(node)
         if tag not in VOID:
@@ -85,6 +88,7 @@ class Tree(HTMLParser):
         for item in self.open:
             if item[0] is self.stack[-1] or 'lg-swap' not in item[1]:
                 item[2] += data
+        self.stack[-1].text += data
         if self.stack[-1].tag in RAW and data.strip():
             self.stack[-1].kids.append(Node('#code', (('code', data.strip()),)))
 
@@ -121,6 +125,63 @@ def lines(s, depth=0):
     return out
 
 
+def split_main(s):
+    """(structure sans le contenu de <main>, blocs de <main>)."""
+    tag, attrs, kids = s
+    if tag == 'main':
+        return (tag, attrs, ()), kids
+    out, blocks = [], ()
+    for kid in kids:
+        kid, found = split_main(kid)
+        out.append(kid)
+        blocks += found
+    return (tag, attrs, tuple(out)), blocks
+
+
+def check_blocks(page, catalogue, blocks):
+    """Gabarit libre : titre de page (ou accueil de la Vitrine), blocs du catalogue au choix, pied de page."""
+    head, *middle, foot = catalogue
+    vitrine = Tree((SKILL / 'gabarits' / 'vitrine.html').read_text(encoding='utf-8'))
+    hero = split_main(shape(vitrine.root))[1][0]
+    errors = []
+    if len(blocks) < 2 or blocks[0] not in (head, hero) or blocks[-1] != foot:
+        errors.append(f'{page}: une page libre commence par le titre de page ou le bloc d\'accueil '
+                      'de la Vitrine et finit par le pied de page')
+    for number, block in enumerate(blocks[1:-1], 2):
+        if block not in middle:
+            close = max(middle, key=lambda m: difflib.SequenceMatcher(None, lines(m), lines(block)).ratio())
+            diff = list(difflib.unified_diff(lines(close), lines(block), 'bloc le plus proche', f'bloc {number}',
+                                             n=2, lineterm=''))
+            errors.append(f'{page}: bloc {number} absent du gabarit « libre » :\n' + '\n'.join(diff[:30]))
+    return errors
+
+
+def frame(node, page):
+    """Barre ou pied de page tels qu'ils doivent être identiques d'une page à l'autre (page courante à part)."""
+    attrs = sorted((k, urljoin(page, v) if k == 'href' else v) for k, v in node.full.items() if k != 'aria-current')
+    return node.tag, attrs, ' '.join(node.text.split()), [frame(k, page) for k in node.kids]
+
+
+def check_site(pages):
+    """Les pages d'un même dossier forment un site : même barre et même pied de page."""
+    errors, first = [], {}
+    for page in map(pathlib.Path, pages):
+        tree = Tree(page.read_text(encoding='utf-8'))
+        for cls, label in (('lg-topbar', 'barre du haut (menu)'), ('lg-footer', 'pied de page')):
+            node = next((n for n in walk(tree.root) if cls in n.full.get('class', '').split()), None)
+            if node is None:
+                continue  # check() le signale déjà
+            seen = frame(node, page.name)
+            ref, expected = first.setdefault((page.parent.resolve(), cls), (page, seen))
+            if seen != expected:
+                errors.append(f'{page}: {label} différent de celui de {ref.name}')
+    return errors
+
+
+def check_all(pages):
+    return [e for page in pages for e in check(page)] + check_site(pages)
+
+
 def check(page):
     page = pathlib.Path(page)
     errors = []
@@ -129,8 +190,13 @@ def check(page):
     name = dict(body.attrs).get('data-lg-template') if body else None
     template = SKILL / 'gabarits' / f'{name}.html'
     if not name or not template.exists():
-        return [f'{page}: <body data-lg-template="vitrine|application|texte|contact|connexion"> manquant ou inconnu']
-    want, got = lines(shape(Tree(template.read_text(encoding='utf-8')).root)), lines(shape(tree.root))
+        names = '|'.join(TEMPLATES)
+        return [f'{page}: <body data-lg-template="{names}"> manquant ou inconnu']
+    want, got = shape(Tree(template.read_text(encoding='utf-8')).root), shape(tree.root)
+    if name == 'libre':
+        (want, catalogue), (got, blocks) = split_main(want), split_main(got)
+        errors += check_blocks(page, catalogue, blocks)
+    want, got = lines(want), lines(got)
     if want != got:
         diff = list(difflib.unified_diff(want, got, f'gabarit {name}', str(page), n=2, lineterm=''))
         errors.append(f'{page}: structure différente du gabarit « {name} » :\n' + '\n'.join(diff[:40]))
@@ -142,9 +208,10 @@ def check(page):
     if links > MENU_MAX:
         errors.append(f'{page}: {links} liens dans le menu (maximum {MENU_MAX})')
     for n in walk(tree.root):
-        url = urlsplit(n.src)
+        src = n.full.get('src', '').strip()
+        url = urlsplit(src)
         if n.tag == 'img' and not url.scheme and not url.netloc and not (page.parent / unquote(url.path)).is_file():
-            errors.append(f'{page}: image introuvable « {n.src} »')
+            errors.append(f'{page}: image introuvable « {src} »')
     for f in FROZEN:
         copy = page.parent / f
         if not copy.exists():
@@ -169,7 +236,7 @@ def self_test():
         (d / 'photos').mkdir()
         (d / 'photos' / 'a.jpg').write_bytes(b'x')
         cases = []
-        for name in ('vitrine', 'application', 'texte', 'contact', 'connexion'):
+        for name in TEMPLATES:
             src = (SKILL / 'gabarits' / f'{name}.html').read_text(encoding='utf-8')
             cases += [
                 (f'{name} tel quel', src, True),
@@ -181,12 +248,14 @@ def self_test():
                 (f'{name} titre trop long', src.replace('<span class="lg-brand__name">', '<span class="lg-brand__name">' + 'x' * 30, 1), False),
             ]
         v = (SKILL / 'gabarits' / 'vitrine.html').read_text(encoding='utf-8')
-        li = '        <li data-repeat><a class="lg-nav__link" href="#contact">Contact</a></li>\n'
+        li = '        <li data-repeat><a class="lg-nav__link" href="contact.html">Contact</a></li>\n'
+        assert li in v  # sinon les cas de menu ne testent rien
         cases += [
             ('vitrine lien de menu en plus', v.replace(li, li + li.replace('Contact', 'Blog')), True),
             ('vitrine lien de menu en moins', v.replace(li, ''), True),
             ('vitrine carte différente', v.replace('<h3 class="lg-h3">Deuxième point</h3>', '', 1), False),
-            ('vitrine menu à 7 liens', v.replace(li, li * 4), False),
+            ('vitrine menu à 10 liens', v.replace(li, li * 7), True),
+            ('vitrine menu à 11 liens', v.replace(li, li * 8), False),
             ('vitrine traduite (libellés du menu)', v.replace('Ouvrir le menu', 'Open menu').replace('Fermer le menu', 'Close menu').replace('lang="fr"', 'lang="en"'), True),
         ]
         t = (SKILL / 'gabarits' / 'texte.html').read_text(encoding='utf-8')
@@ -207,6 +276,27 @@ def self_test():
             ('connexion texte trop long hors des états',
              c.replace('<span data-state="idle">Entrez', 'x' * 60 + '<span data-state="idle">Entrez', 1), False),
         ]
+        libre = (SKILL / 'gabarits' / 'libre.html').read_text(encoding='utf-8')
+        found = [m[0] for m in re.finditer(r'^    <(\w+)\b[^\n]*\n.*?^    </\1>\n',
+                                          libre[libre.index('<main'):], re.S | re.M)]
+        head, *middle, foot = found
+        vit = (SKILL / 'gabarits' / 'vitrine.html').read_text(encoding='utf-8')
+        hero = re.search(r'^    <section class="lg-hero">.*?^    </section>\n', vit, re.S | re.M)[0]
+        start, end = libre.index(head), libre.index(foot) + len(foot)
+        page = lambda *blocks: libre[:start] + '\n'.join(blocks) + libre[end:]
+        cases += [
+            ('libre blocs inversés', page(head, *reversed(middle), foot), True),
+            ('libre un seul bloc', page(head, middle[0], foot), True),
+            ('libre bloc répété', page(head, middle[0], middle[0], foot), True),
+            ('libre ouverture par le bloc d\'accueil', page(hero, middle[0], foot), True),
+            ('libre bloc d\'accueil au milieu', page(head, hero, foot), False),
+            ('libre sans titre de page', page(middle[0], foot), False),
+            ('libre sans pied de page', page(head, middle[0]), False),
+            ('libre pied de page pas à la fin', page(head, foot, middle[0]), False),
+            ('libre bloc modifié', page(head, middle[0].replace('class="lg-h2"', 'class="lg-h3"'), foot), False),
+            ('libre bloc inventé', page(head, '    <section class="lg-panel lg-glass">\n    </section>\n', foot), False),
+            ('libre bloc avec style', page(head, middle[0].replace('<section ', '<section style="gap:0" ', 1), foot), False),
+        ]
         ok = True
         for label, html, expect in cases:
             p = d / 'index.html'
@@ -214,6 +304,26 @@ def self_test():
             passed = not check(p)
             ok &= passed == expect
             print(('OK    ' if passed == expect else 'ECHEC ') + label)
+        site = {f'{n}.html' if n != 'vitrine' else 'index.html':
+                (SKILL / 'gabarits' / f'{n}.html').read_text(encoding='utf-8') for n in TEMPLATES}
+        c = site['contact.html']
+        for label, changes, expect in [
+            ('site de 10 pages, gabarits tels quels', {}, True),
+            ('site même ancre écrite depuis l\'accueil', {'index.html': site['index.html'].replace('href="index.html#services"', 'href="#services"')}, True),
+            ('site autre page courante', {'contact.html': c.replace(' aria-current="page"', '')}, True),
+            ('site libellé de menu différent', {'contact.html': c.replace('>Services</a>', '>Boutique</a>')}, False),
+            ('site destination de menu différente', {'contact.html': c.replace('href="index.html#services"', 'href="faq.html"')}, False),
+            ('site pied de page différent', {'contact.html': c.replace('>Confidentialité</a>', '>Vie privée</a>')}, False),
+            ('site logo différent', {'contact.html': c.replace('images/logo.svg', 'images/icone.svg')}, False),
+        ]:
+            paths = []
+            for file, html in {**site, **changes}.items():
+                (d / file).write_text(html, encoding='utf-8')
+                paths.append(d / file)
+            problems = check_all(paths)
+            passed = not problems
+            ok &= passed == expect
+            print(('OK    ' if passed == expect else 'ECHEC ') + label + ('' if passed == expect else f' : {problems[:1]}'))
         (d / 'liquid-glass.js').write_text('// modifié', encoding='utf-8')
         p.write_text((SKILL / 'gabarits' / 'vitrine.html').read_text(encoding='utf-8'), encoding='utf-8')
         modified = bool(check(p))
@@ -227,6 +337,6 @@ if __name__ == '__main__':
         sys.exit(0 if self_test() else 1)
     if not sys.argv[1:]:
         sys.exit(__doc__)
-    problems = [e for page in sys.argv[1:] for e in check(page)]
+    problems = check_all(sys.argv[1:])
     print('\n\n'.join(problems) if problems else 'Conforme au gabarit.')
     sys.exit(1 if problems else 0)

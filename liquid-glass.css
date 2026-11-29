@@ -126,8 +126,9 @@ button, input { font: inherit; color: inherit; }
   color: var(--lg-ink-2); text-decoration: none; white-space: nowrap;
   transition: background-color var(--lg-dur) var(--lg-ease), color var(--lg-dur) var(--lg-ease);
 }
+.lg-nav__more { border: 0; background: none; font-family: inherit; cursor: pointer; }
 .lg-nav__link:hover { background: var(--lg-chip); color: var(--lg-ink); }
-.lg-nav__link[aria-current="page"] { background: var(--lg-chip-strong); color: var(--lg-ink); }
+.lg-nav__link[aria-current] { background: var(--lg-chip-strong); color: var(--lg-ink); }
 .lg-menu-btn {
   display: none; place-items: center; width: 44px; height: 44px; margin-left: auto; padding: 0;
   border: 0; border-radius: 999px; background: var(--lg-chip); cursor: pointer;
@@ -160,6 +161,11 @@ button, input { font: inherit; color: inherit; }
 }
 @media (min-width: 860px) {
   .lg-drawer { display: none; }
+}
+/* Plus de 6 pages, barre complète : « Plus » ouvre le tiroir en petit panneau, avec les pages absentes de la barre. */
+@media (min-width: 860px) {
+  .lg-has-more:not(.lg-compact) .lg-drawer { display: flex; bottom: auto; width: min(320px, 100%); margin-inline: auto; }
+  .lg-has-more:not(.lg-compact) :is(.lg-drawer__list li:nth-child(-n+5), .lg-drawer__cta) { display: none; }
 }
 /* Barre trop chargée pour la largeur : tiroir aussi (classe posée par liquid-glass.js). */
 .lg-compact .lg-nav, .lg-compact .lg-topbar__cta { display: none; }
@@ -352,9 +358,15 @@ button, input { font: inherit; color: inherit; }
 @keyframes lg-ring { from { opacity: .9; transform: scale(1); } to { opacity: 0; transform: scale(2); } }
 @keyframes lg-burst { from { opacity: 1; scale: .4; } to { opacity: 0; scale: 1.5; } }
 
+/* ---------- Galerie, articles, questions ---------- */
+.lg-card__media { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 16px; background: var(--lg-chip); }
+.lg-articles, .lg-faq { display: grid; gap: 20px; }
+.lg-article { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 24px; align-items: center; }
+.lg-article__body { display: grid; gap: 10px; justify-items: start; }
+
 /* ---------- Points de rupture communs ---------- */
 @media (max-width: 859px) {
-  .lg-hero, .lg-split, .lg-app__body, .lg-contact { grid-template-columns: minmax(0, 1fr); }
+  .lg-hero, .lg-split, .lg-app__body, .lg-contact, .lg-article { grid-template-columns: minmax(0, 1fr); }
 }
 
 @media (prefers-reduced-motion: reduce) {

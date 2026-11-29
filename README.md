@@ -1,8 +1,10 @@
 # liquid-glass-ui
 
-Un skill pour Claude Code qui crée des sites au rendu « Liquid Glass » à partir de gabarits figés : tous les sites ont la même charte graphique et la même disposition, seuls les textes et les images changent.
+Un skill pour Claude Code qui crée des sites au rendu « Liquid Glass » à partir de gabarits figés : tous les sites ont la même charte graphique et la même disposition. On change les textes et les images, et la page « Libre » laisse choisir ses blocs.
 
-- 5 gabarits : Vitrine, Application, Texte, Contact, Connexion (code à 4 chiffres)
+- 10 gabarits : Vitrine, Application, Texte, Contact, Connexion (code à 4 chiffres), Galerie, Articles, Tarifs, FAQ et Libre (blocs au choix)
+- Jusqu'à 10 pages dans le menu ; au-delà de 6, la barre en montre 5 et un bouton « Plus »
+- Même barre et même pied de page sur toutes les pages d'un site, contrôlés par le vérificateur
 - Réfraction en WebGL, repli translucide si WebGL est indisponible
 - Thème clair et sombre automatique, barre en haut et tiroir sur mobile
 - Polices intégrées : les sites s'ouvrent sans serveur ni connexion
@@ -35,7 +37,7 @@ Auto-test du vérificateur : `python3 verifier.py --self-test`.
 
 ## État des tests
 
-Non testé sur Firefox ni sur un vrai téléphone.
+Des sites de test de 10 et 6 pages passent dans Chrome (6 largeurs, animations coupées). Non testé sur Safari, Firefox ni sur un vrai téléphone.
 
 ## Licences
 

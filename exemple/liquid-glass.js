@@ -1,12 +1,13 @@
 /* Liquid Glass engine v3 — moteur WebGL : réfraction optique réelle partout (Chrome, Safari, Firefox,
    iOS, Android), aberration chromatique, liseré spéculaire réactif, ombre portée, ressorts,
    flou de lisibilité à la demande, thème clair/sombre automatique, garde anti-chevauchement,
-   et montage automatique des gabarits « Vitrine », « Application », « Texte », « Contact »
-   et « Connexion ». Aucune dépendance.
+   menu à « Plus » au-delà de 6 pages, et montage automatique des gabarits « Vitrine »,
+   « Application », « Texte », « Contact », « Connexion », « Galerie », « Articles », « Tarifs »,
+   « FAQ » et « Libre ». Aucune dépendance.
    FICHIER FIGÉ : à copier tel quel, ne jamais le modifier dans un site.
 
    Usage :
-     <body data-lg-template="vitrine|application|texte|contact|connexion">  -> tout est monté automatiquement
+     <body data-lg-template="…">  -> tout est monté automatiquement
      LiquidGlass.attach(el, { radius, cutTL, cutBR, bezel, scale, aberration, frost, legibility, veil, stretch, layer })
      LiquidGlass.accessibility = true   // mode accessibilité manuel : flou de lisibilité sur tous les verres
      LiquidGlass.guard()                -> [] si aucun chevauchement (sinon liste + console.warn)
@@ -37,7 +38,8 @@
   /* ---------- CSS du moteur (le reste du style est dans liquid-glass.css) ---------- */
   const css = `
 .lg-canvas{position:fixed;top:0;left:0;width:100vw;height:100lvh;z-index:-1;pointer-events:none;display:block}
-.lg{position:relative;transform-origin:center;will-change:scale;background:transparent}
+:where(.lg){position:relative}/* sans priorité : le tiroir garde position:fixed */
+.lg{transform-origin:center;will-change:scale;background:transparent}
 .lg--flat{background:var(--lg-flat-bg,rgba(255,255,255,.45));
   box-shadow:0 22px 44px -20px rgba(0,0,0,.35),inset 0 0 0 1px rgba(255,255,255,.3),inset 0 0 24px -6px rgba(255,255,255,.35)}
 .lg--flat.lg--read{-webkit-backdrop-filter:blur(22px) saturate(1.6);backdrop-filter:blur(22px) saturate(1.6)}
@@ -518,13 +520,26 @@ void main(){
     if (list) { const l = list.cloneNode(true); l.className = 'lg-drawer__list'; nav.append(l); }
     box.append(nav);
     if (cta) { const c = cta.cloneNode(true); c.classList.replace('lg-topbar__cta', 'lg-drawer__cta'); box.append(c); }
+    // Plus de 6 pages : la barre en montre 5, « Plus » ouvre le tiroir (qui a déjà tout le menu).
+    const rest = list && list.children.length > 6 ? [...list.children].slice(5) : [];
+    let more = null, opener = btn;
+    if (rest.length) {
+      for (const li of rest) li.hidden = true;
+      more = document.createElement('button'); more.type = 'button'; more.className = 'lg-nav__link lg-nav__more';
+      more.textContent = btn.dataset.moreLabel || 'Plus';
+      more.setAttribute('aria-expanded', false); more.setAttribute('aria-controls', box.id);
+      if (rest.some(li => li.querySelector('[aria-current]'))) more.setAttribute('aria-current', 'true');
+      const li = document.createElement('li'); li.append(more); list.append(li);
+      document.documentElement.classList.add('lg-has-more');
+    }
     const isOpen = () => btn.getAttribute('aria-expanded') === 'true';
     const set = open => {
       btn.setAttribute('aria-expanded', open);
       btn.setAttribute('aria-label', open ? btn.dataset.closeLabel || 'Fermer le menu' : btn.dataset.openLabel || 'Ouvrir le menu');
       document.documentElement.classList.toggle('lg-drawer-open', open);
+      more?.setAttribute('aria-expanded', open);
       box.inert = !open; if (main) main.inert = open;
-      if (open) box.querySelector('a,button')?.focus({ preventScroll: true });
+      if (open) [...box.querySelectorAll('a,button')].find(e => e.offsetParent)?.focus({ preventScroll: true });
     };
     box.inert = true;
     // Sous 860 px : tiroir (CSS). Au-dessus : tiroir aussi si les liens ne tiennent pas dans la barre.
@@ -538,8 +553,9 @@ void main(){
     fit();
     addEventListener('resize', fit, { passive: true });
     document.fonts?.ready.then(fit);
-    btn.addEventListener('click', () => set(!isOpen()));
-    addEventListener('keydown', e => { if (e.key === 'Escape' && isOpen()) { set(false); btn.focus(); } });
+    for (const b of [btn, more]) b?.addEventListener('click', () => { opener = b; set(!isOpen()); });
+    addEventListener('keydown', e => { if (e.key === 'Escape' && isOpen()) { set(false); opener.focus(); } });
+    if (more) addEventListener('click', e => { if (isOpen() && !box.contains(e.target) && !bar.contains(e.target)) set(false); });
     box.addEventListener('click', e => { if (e.target.closest('a')) set(false); });
     matchMedia('(min-width: 860px)').addEventListener('change', fit);
   }

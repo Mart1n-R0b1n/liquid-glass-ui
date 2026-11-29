@@ -1,0 +1,75 @@
+<!doctype html>
+<!-- GABARIT ARTICLES (figé). On ne change QUE : les textes, les attributs src/alt des images,
+     les href des liens, title/description, et le nombre de répétitions des éléments data-repeat. -->
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <title>Titre de la page — Nom du site</title>
+  <meta name="description" content="Une phrase qui présente le site.">
+  <link rel="stylesheet" href="liquid-glass-fonts.css">
+  <link rel="stylesheet" href="liquid-glass.css">
+  <script src="liquid-glass.js" defer></script>
+</head>
+<body data-lg-template="articles">
+  <a class="lg-skip" href="#contenu">Aller au contenu</a>
+
+  <header class="lg-topbar lg-glass" data-no-overlap>
+    <a class="lg-brand" href="index.html">
+      <img class="lg-brand__logo" src="images/logo.svg" alt="">
+      <span class="lg-brand__name">Nom du site</span>
+    </a>
+    <nav class="lg-nav" aria-label="Navigation principale">
+      <ul class="lg-nav__list">
+        <li data-repeat><a class="lg-nav__link" href="index.html">Accueil</a></li>
+        <li data-repeat><a class="lg-nav__link" href="index.html#services">Services</a></li>
+        <li data-repeat><a class="lg-nav__link" href="index.html#apropos">À propos</a></li>
+        <li data-repeat><a class="lg-nav__link" href="contact.html">Contact</a></li>
+      </ul>
+    </nav>
+    <a class="lg-btn lg-btn--primary lg-topbar__cta" href="contact.html">Action principale</a>
+    <button class="lg-menu-btn" type="button" aria-expanded="false" aria-controls="lg-drawer" aria-label="Ouvrir le menu" data-open-label="Ouvrir le menu" data-close-label="Fermer le menu" data-nav-label="Menu" data-more-label="Plus"><span></span><span></span></button>
+  </header>
+  <div class="lg-drawer lg-glass" id="lg-drawer" data-overlap-ok></div>
+
+  <main class="lg-main" id="contenu" data-lg-scroll>
+    <div class="lg-section__head lg-glass">
+      <p class="lg-eyebrow">Actualités</p>
+      <h1 class="lg-title">Titre de la liste</h1>
+      <p class="lg-text">Une phrase qui présente les articles.</p>
+    </div>
+
+    <ul class="lg-articles">
+      <li class="lg-card lg-article lg-glass" data-repeat>
+        <img class="lg-card__media" src="images/image.svg" alt="Description de l'image">
+        <div class="lg-article__body">
+          <p class="lg-eyebrow">Date</p>
+          <h2 class="lg-h3">Premier article</h2>
+          <p class="lg-text">Un résumé en une ou deux phrases.</p>
+          <a class="lg-btn lg-btn--primary" href="texte.html">Lire</a>
+        </div>
+      </li>
+      <li class="lg-card lg-article lg-glass" data-repeat>
+        <img class="lg-card__media" src="images/image.svg" alt="Description de l'image">
+        <div class="lg-article__body">
+          <p class="lg-eyebrow">Date</p>
+          <h2 class="lg-h3">Deuxième article</h2>
+          <p class="lg-text">Un résumé en une ou deux phrases.</p>
+          <a class="lg-btn lg-btn--primary" href="texte.html">Lire</a>
+        </div>
+      </li>
+    </ul>
+
+    <footer class="lg-footer lg-glass">
+      <p class="lg-footer__brand">Nom du site</p>
+      <ul class="lg-footer__links">
+        <li data-repeat><a href="texte.html">Mentions légales</a></li>
+        <li data-repeat><a href="texte.html">Confidentialité</a></li>
+        <li data-repeat><a href="contact.html">Contact</a></li>
+      </ul>
+      <p class="lg-footer__legal">© Année Nom du site. Tous droits réservés.</p>
+    </footer>
+  </main>
+</body>
+</html>
