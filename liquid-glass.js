@@ -61,9 +61,7 @@
   function readTheme() {
     const cs = getComputedStyle(document.documentElement), v = (n, d) => cs.getPropertyValue(n).trim() || d;
     theme.page = v('--lg-page', '#eaf2fd');
-    theme.pageRGB = toRGB(theme.page);
-    theme.blob1 = v('--lg-blob-1', 'rgba(123,92,255,.85)');
-    theme.blob2 = v('--lg-blob-2', 'rgba(44,107,255,.85)');
+    theme.night = v('--lg-scene', 'ciel') === 'ville';
     theme.tint = toRGB(v('--lg-glass-tint', '#ffffff'));
     theme.tintAmt = parseFloat(v('--lg-glass-tint-amount', '0.1'));
     theme.veil = toRGB(v('--lg-glass-veil', '#f6f9ff'));
@@ -72,19 +70,84 @@
     colors.clear(); bgDirty = true; sig = ''; wake();
   }
 
-  /* ---------- Fond par défaut (palette du thème) ---------- */
-  function defaultBackground(ctx, w, h, t) {
+  /* ---------- Fond par défaut : paysage fictif plein écran ----------
+     Ciel en thème clair, ville la nuit en thème sombre. Dessiné ici (aucune image à charger : une image
+     lue depuis file:// serait refusée par WebGL) ; tirage à graine fixe : le même sur tous les sites. */
+  function defaultBackground(ctx, w, h) {
     if (!theme.page) readTheme();
-    const [pr, pg, pb] = theme.pageRGB, fade = `rgba(${pr},${pg},${pb},0)`;
-    ctx.fillStyle = theme.page; ctx.fillRect(0, 0, w, h);
-    const R = Math.max(w, h), s = Math.sin(t * 0.4), k = Math.cos(t * 0.3);
-    const blob = (x, y, r, c) => {
-      const g = ctx.createRadialGradient(x, y, 0, x, y, r);
-      g.addColorStop(0, c); g.addColorStop(1, fade);
+    let seed = 7;
+    const rnd = (a = 0, b = 1) => a + (b - a) * ((seed = seed * 16807 % 2147483647) / 2147483647);
+    const sky = (...stops) => {
+      const g = ctx.createLinearGradient(0, 0, 0, h);
+      stops.forEach((c, i) => g.addColorStop(i / (stops.length - 1), c));
       ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
     };
-    blob(w * (0.22 + 0.04 * s), h * (0.3 + 0.03 * k), R * 0.45, theme.blob1);
-    blob(w * (0.78 - 0.04 * k), h * (0.7 + 0.03 * s), R * 0.5, theme.blob2);
+    const glow = (x, y, r, rgb, a) => {
+      const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+      g.addColorStop(0, `rgba(${rgb},${a})`); g.addColorStop(1, `rgba(${rgb},0)`);
+      ctx.fillStyle = g; ctx.fillRect(x - r, y - r, 2 * r, 2 * r);
+    };
+    const disc = (x, y, r) => { ctx.moveTo(x + r, y); ctx.arc(x, y, r, 0, 2 * Math.PI); };
+    (theme.night ? city : clouds)({ ctx, w, h, rnd, sky, glow, disc });
+  }
+
+  function clouds({ ctx, w, h, rnd, sky, glow, disc }) {
+    sky('#69aaf0', '#a6d0fa', '#eef7ff');
+    glow(w * 0.82, h * 0.14, Math.max(w, h) * 0.4, '255,244,214', 0.95);
+    ctx.fillStyle = '#fffaea'; ctx.beginPath(); disc(w * 0.82, h * 0.14, Math.min(w, h) * 0.06); ctx.fill();
+    const cloud = (x, y, size, alpha) => { // bosses réunies en une seule forme, base arrondie légèrement ombrée
+      const g = ctx.createLinearGradient(0, y - size * 0.36, 0, y + size * 0.06);
+      g.addColorStop(0, `rgba(255,255,255,${alpha})`); g.addColorStop(1, `rgba(206,228,252,${alpha})`);
+      ctx.fillStyle = g; ctx.beginPath();
+      for (let i = 0; i < 6; i++) {
+        const u = i / 5 - 0.5, r = size * (0.2 - 0.18 * Math.abs(u)) * rnd(0.85, 1.2);
+        disc(x + u * size * 0.78, y - r * 0.55, r);
+      }
+      ctx.moveTo(x + size * 0.52, y); ctx.ellipse(x, y, size * 0.52, size * 0.085, 0, 0, 2 * Math.PI);
+      ctx.fill();
+    };
+    // Un nuage par case, décalé au hasard : tout l'écran est occupé sans paquets. D'abord les lointains.
+    const cols = Math.max(2, Math.round(w / 340)), rows = Math.max(4, Math.round(h / 190));
+    for (const [scale, alpha, shift] of [[0.55, 0.6, 0.5], [1, 0.95, 0]])
+      for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
+        if (rnd() < 0.3) continue;
+        cloud((i + shift + rnd(0.1, 0.9) - (j % 2) * 0.3) * w / cols, (j + shift + rnd(0.2, 0.8)) * h / rows,
+          rnd(150, 300) * scale, alpha);
+      }
+  }
+
+  function city({ ctx, w, h, rnd, sky, glow, disc }) {
+    sky('#050918', '#111a42', '#342560');
+    for (let i = w * h / 5000; i > 0; i--) {
+      ctx.fillStyle = `rgba(215,226,255,${rnd(0.2, 0.75)})`;
+      const d = rnd(0.8, 1.8); ctx.fillRect(rnd(0, w), rnd(0, h * 0.65), d, d);
+    }
+    const mx = w * 0.8, my = h * 0.14, mr = Math.min(w, h) * 0.05;
+    glow(mx, my, mr * 5, '160,180,255', 0.35);
+    ctx.fillStyle = '#c9d4f5'; ctx.beginPath(); disc(mx, my, mr); ctx.fill();
+    glow(w * 0.25, h, Math.max(w, h) * 0.55, '123,92,255', 0.45);
+    glow(w * 0.8, h * 0.95, Math.max(w, h) * 0.45, '44,107,255', 0.4);
+    // Trois rangées, de la plus lointaine à la plus proche : [couleur, hauteurs, largeurs, éclat des fenêtres]
+    for (const [color, low, high, thin, wide, light] of [
+      ['#222a5e', 0.35, 0.75, 34, 80, 0.3], ['#161c45', 0.22, 0.52, 48, 100, 0.4], ['#0a0e26', 0.08, 0.3, 60, 130, 0.48],
+    ]) {
+      for (let x = rnd(-40, 0); x < w;) {
+        const bw = rnd(thin, wide), top = h * (1 - rnd(low, high)), roof = rnd();
+        ctx.fillStyle = color; ctx.beginPath();
+        ctx.rect(x, top, bw, h - top);
+        if (roof < 0.2) { ctx.moveTo(x, top); ctx.lineTo(x + bw / 2, top - bw * 0.7); ctx.lineTo(x + bw, top); ctx.rect(x + bw / 2 - 1, top - bw * 1.1, 2, bw * 0.5); }
+        else if (roof < 0.4) { ctx.rect(x + bw * 0.18, top - 18, bw * 0.64, 19); ctx.rect(x + bw * 0.34, top - 32, bw * 0.32, 15); }
+        else if (roof < 0.5) { ctx.moveTo(x + bw, top); ctx.arc(x + bw / 2, top, bw / 2, 0, Math.PI, true); }
+        ctx.fill();
+        // Fenêtres petites et éparses : le texte posé sur le verre reste lisible.
+        for (let wy = top + 10; wy < h - 8; wy += 15) for (let wx = x + 7; wx < x + bw - 9; wx += 11) {
+          if (rnd() > 0.2) continue;
+          ctx.fillStyle = `rgba(${rnd() < 0.75 ? '255,205,130' : '150,200,255'},${light * rnd(0.6, 1)})`;
+          ctx.fillRect(wx, wy, 4, 6);
+        }
+        x += bw + rnd(-4, 12);
+      }
+    }
   }
 
   /* ---------- Shader ---------- */

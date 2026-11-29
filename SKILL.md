@@ -124,7 +124,7 @@ Un écran tactile large (860 px et plus) a la disposition « ordinateur » avec 
 
 ## Mobile sans scintillement (assuré par le kit)
 - Fond **fixe** (jamais animé), dessiné dans un canvas `position: fixed` de hauteur `100lvh` : il ne se redimensionne pas quand la barre d'adresse bouge.
-- Dégradés `radial-gradient`, aucun `filter: blur()` sur de grandes formes.
+- Paysage dessiné une seule fois par taille d'écran et par thème, aucun `filter: blur()` sur de grandes formes.
 - `overscroll-behavior: none`, pas de défilement horizontal (`overflow-x: clip` sur la zone de contenu).
 - Aucun suivi du doigt ni parallaxe ; le verre n'est redessiné que si quelque chose change.
 - Marges qui respectent les zones sûres (`env(safe-area-inset-*)`, `viewport-fit=cover`).
@@ -144,7 +144,7 @@ Un écran tactile large (860 px et plus) a la disposition « ordinateur » avec 
 - **Tout texte est posé sur du verre** (barre, panneaux, cartes, en-têtes de section, pied de page) : la lisibilité automatique s'applique donc à tous les textes. Seules les images sont posées directement sur le fond.
 - **Thème clair ou sombre automatique** selon le réglage de l'appareil (`prefers-color-scheme`) ; bascule en direct si l'utilisateur change de réglage. Les deux palettes sont dans `liquid-glass.css`, le moteur les lit (fond, teinte du verre, voile, liseré, ombre).
 - **Polices** : Outfit (titres, chiffres, graisses 700/800) + Figtree (texte, 400/600/700), intégrées au kit (latin et latin étendu). Aucune requête vers Google Fonts ni un autre service ; ne jamais ajouter de lien de police externe. Repli système pour les autres alphabets.
-- **Fond** : dégradés doux dessinés par le moteur, aux couleurs du thème. Jamais de barres, rayures ou rubans, ni de texte ou de lettres dans le fond.
+- **Fond** : un paysage fictif plein écran, dessiné par le moteur (aucune image à charger), le même sur tous les sites : **un ciel** avec soleil et nuages en thème clair, **une ville la nuit** (lune, étoiles, immeubles aux fenêtres éclairées) en thème sombre. Réglage `--lg-scene` dans `liquid-glass.css`. Jamais de barres, rayures ou rubans en travers, ni de texte ou de lettres dans le fond.
 
 ## Moteur Liquid Glass (dans `liquid-glass.js`, rien à écrire)
 - Un canvas WebGL plein écran dessine le fond et toutes les surfaces `.lg-glass` en une passe. WebGL 1 existe sur Chrome, Edge, Safari (macOS, iOS), Firefox et Android : vraie réfraction partout.

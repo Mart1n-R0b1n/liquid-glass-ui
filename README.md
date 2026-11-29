@@ -7,6 +7,7 @@ Un skill pour Claude Code qui crée des sites au rendu « Liquid Glass » à par
 - Même barre et même pied de page sur toutes les pages d'un site, contrôlés par le vérificateur
 - Réfraction en WebGL, repli translucide si WebGL est indisponible
 - Thème clair et sombre automatique, barre en haut et tiroir sur mobile
+- Fond plein écran dessiné par le moteur : un ciel en thème clair, une ville fictive la nuit en thème sombre
 - Polices intégrées : les sites s'ouvrent sans serveur ni connexion
 
 ## Exemple
