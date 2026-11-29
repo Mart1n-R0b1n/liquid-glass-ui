@@ -7,6 +7,16 @@ Un skill pour Claude Code qui crée des sites au rendu « Liquid Glass » à par
 - Thème clair et sombre automatique, barre en haut et tiroir sur mobile
 - Polices intégrées : les sites s'ouvrent sans serveur ni connexion
 
+## Exemple
+
+![Page d'accueil d'exemple : ordinateur en thème clair, mobile en thème sombre](exemple/apercu.png)
+
+Le dossier [exemple/](exemple) contient un site fictif de trois pages (accueil, contact, mentions légales) obtenu en ne changeant que les textes des gabarits. Après avoir cloné le dépôt, ouvrez `exemple/index.html` dans un navigateur.
+
+Une demande comme celle-ci suffit :
+
+> Fais-moi un site « liquid glass » pour des ateliers de jardinage, avec une page de contact et des mentions légales.
+
 ## Installation
 
 ```bash

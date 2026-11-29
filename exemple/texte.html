@@ -1,0 +1,65 @@
+<!doctype html>
+<!-- Site d'exemple fictif créé avec liquid-glass-ui. -->
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <title>Mentions légales — La Serre Imaginaire</title>
+  <meta name="description" content="Site d'exemple fictif : des ateliers de jardinage.">
+  <link rel="stylesheet" href="liquid-glass-fonts.css">
+  <link rel="stylesheet" href="liquid-glass.css">
+  <script src="liquid-glass.js" defer></script>
+</head>
+<body data-lg-template="texte">
+  <a class="lg-skip" href="#contenu">Aller au contenu</a>
+
+  <header class="lg-topbar lg-glass" data-no-overlap>
+    <a class="lg-brand" href="#">
+      <img class="lg-brand__logo" src="images/logo.svg" alt="">
+      <span class="lg-brand__name">La Serre Imaginaire</span>
+    </a>
+    <nav class="lg-nav" aria-label="Navigation principale">
+      <ul class="lg-nav__list">
+        <li data-repeat><a class="lg-nav__link" href="index.html">Accueil</a></li>
+        <li data-repeat><a class="lg-nav__link" href="index.html#services">Ateliers</a></li>
+        <li data-repeat><a class="lg-nav__link" href="index.html#apropos">La serre</a></li>
+        <li data-repeat><a class="lg-nav__link" href="contact.html">Contact</a></li>
+      </ul>
+    </nav>
+    <a class="lg-btn lg-btn--primary lg-topbar__cta" href="contact.html">Réserver</a>
+    <button class="lg-menu-btn" type="button" aria-expanded="false" aria-controls="lg-drawer" aria-label="Ouvrir le menu" data-open-label="Ouvrir le menu" data-close-label="Fermer le menu" data-nav-label="Menu"><span></span><span></span></button>
+  </header>
+  <div class="lg-drawer lg-glass" id="lg-drawer" data-overlap-ok></div>
+
+  <main class="lg-main" id="contenu" data-lg-scroll>
+    <div class="lg-section__head lg-doc__head lg-glass">
+      <p class="lg-eyebrow">Informations</p>
+      <h1 class="lg-title">Mentions légales</h1>
+      <p class="lg-text">Dernière mise à jour : novembre 2026.</p>
+    </div>
+
+    <article class="lg-panel lg-doc lg-glass">
+      <section class="lg-doc__section" data-repeat>
+        <h2 class="lg-h3">Un site de démonstration</h2>
+        <p class="lg-prose" data-repeat><strong>La Serre Imaginaire n'existe pas.</strong> Ce site montre ce que produit le skill liquid-glass-ui.</p>
+        <p class="lg-prose" data-repeat>Les noms, les coordonnées et les textes sont <em>inventés</em>. Voir la <a href="index.html">page d'accueil</a>.</p>
+      </section>
+      <section class="lg-doc__section" data-repeat>
+        <h2 class="lg-h3">Données personnelles</h2>
+        <p class="lg-prose" data-repeat>Le formulaire de la <a href="contact.html">page de contact</a> n'est relié à aucun service : rien n'est envoyé.</p>
+      </section>
+    </article>
+
+    <footer class="lg-footer lg-glass">
+      <p class="lg-footer__brand">La Serre Imaginaire</p>
+      <ul class="lg-footer__links">
+        <li data-repeat><a href="texte.html">Mentions légales</a></li>
+        <li data-repeat><a href="texte.html">Confidentialité</a></li>
+        <li data-repeat><a href="contact.html">Contact</a></li>
+      </ul>
+      <p class="lg-footer__legal">© 2026 La Serre Imaginaire. Site d'exemple fictif.</p>
+    </footer>
+  </main>
+</body>
+</html>

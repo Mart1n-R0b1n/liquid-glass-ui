@@ -1,0 +1,86 @@
+<!doctype html>
+<!-- Site d'exemple fictif créé avec liquid-glass-ui. -->
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <title>Contact — La Serre Imaginaire</title>
+  <meta name="description" content="Site d'exemple fictif : des ateliers de jardinage.">
+  <link rel="stylesheet" href="liquid-glass-fonts.css">
+  <link rel="stylesheet" href="liquid-glass.css">
+  <script src="liquid-glass.js" defer></script>
+</head>
+<body data-lg-template="contact">
+  <a class="lg-skip" href="#contenu">Aller au contenu</a>
+
+  <header class="lg-topbar lg-glass" data-no-overlap>
+    <a class="lg-brand" href="#">
+      <img class="lg-brand__logo" src="images/logo.svg" alt="">
+      <span class="lg-brand__name">La Serre Imaginaire</span>
+    </a>
+    <nav class="lg-nav" aria-label="Navigation principale">
+      <ul class="lg-nav__list">
+        <li data-repeat><a class="lg-nav__link" href="index.html">Accueil</a></li>
+        <li data-repeat><a class="lg-nav__link" href="index.html#services">Ateliers</a></li>
+        <li data-repeat><a class="lg-nav__link" href="index.html#apropos">La serre</a></li>
+        <li data-repeat><a class="lg-nav__link" href="contact.html" aria-current="page">Contact</a></li>
+      </ul>
+    </nav>
+    <a class="lg-btn lg-btn--primary lg-topbar__cta" href="contact.html">Réserver</a>
+    <button class="lg-menu-btn" type="button" aria-expanded="false" aria-controls="lg-drawer" aria-label="Ouvrir le menu" data-open-label="Ouvrir le menu" data-close-label="Fermer le menu" data-nav-label="Menu"><span></span><span></span></button>
+  </header>
+  <div class="lg-drawer lg-glass" id="lg-drawer" data-overlap-ok></div>
+
+  <main class="lg-main" id="contenu" data-lg-scroll>
+    <div class="lg-section__head lg-glass">
+      <p class="lg-eyebrow">Contact</p>
+      <h1 class="lg-title">Écrivez-nous</h1>
+      <p class="lg-text">Nous répondons en général sous deux jours.</p>
+    </div>
+
+    <div class="lg-contact">
+      <section class="lg-panel lg-glass" aria-labelledby="lg-form-title">
+        <h2 class="lg-h3" id="lg-form-title">Votre message</h2>
+        <form class="lg-form" action="#" method="post">
+          <label class="lg-field"><span class="lg-field__label">Nom</span><input name="nom" type="text" autocomplete="name" required maxlength="80"></label>
+          <label class="lg-field"><span class="lg-field__label">Adresse e-mail</span><input name="email" type="email" autocomplete="email" required maxlength="120"></label>
+          <label class="lg-field"><span class="lg-field__label">Sujet</span><input name="sujet" type="text" required maxlength="120"></label>
+          <label class="lg-field"><span class="lg-field__label">Message</span><textarea name="message" rows="5" required maxlength="2000"></textarea></label>
+          <div class="lg-actions" data-no-overlap>
+            <button class="lg-btn lg-btn--primary" type="submit">Envoyer</button>
+          </div>
+          <p class="lg-text lg-status lg-swap" role="status" aria-live="polite">
+            <span data-state="idle">Tous les champs sont nécessaires.</span>
+            <span data-state="busy">Envoi en cours…</span>
+            <span data-state="done">Message envoyé. Merci !</span>
+            <span data-state="mail">Votre messagerie s'ouvre avec le message prêt.</span>
+            <span data-state="error">L'envoi a échoué. Réessayez.</span>
+            <span data-state="unset">Formulaire non relié : message non envoyé.</span>
+          </p>
+        </form>
+      </section>
+
+      <aside class="lg-panel lg-glass" aria-labelledby="lg-infos-title">
+        <img class="lg-detail__media" src="images/image.svg" alt="Illustration du paysage autour de la serre">
+        <h2 class="lg-h3" id="lg-infos-title">Coordonnées</h2>
+        <dl class="lg-facts">
+          <div data-repeat><dt>E-mail</dt><dd>bonjour@example.com</dd></div>
+          <div data-repeat><dt>Téléphone</dt><dd>01 99 00 12 34</dd></div>
+          <div data-repeat><dt>Adresse</dt><dd>Rue de l'Exemple</dd></div>
+        </dl>
+      </aside>
+    </div>
+
+    <footer class="lg-footer lg-glass">
+      <p class="lg-footer__brand">La Serre Imaginaire</p>
+      <ul class="lg-footer__links">
+        <li data-repeat><a href="texte.html">Mentions légales</a></li>
+        <li data-repeat><a href="texte.html">Confidentialité</a></li>
+        <li data-repeat><a href="contact.html">Contact</a></li>
+      </ul>
+      <p class="lg-footer__legal">© 2026 La Serre Imaginaire. Site d'exemple fictif.</p>
+    </footer>
+  </main>
+</body>
+</html>

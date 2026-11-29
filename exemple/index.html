@@ -1,0 +1,108 @@
+<!doctype html>
+<!-- Site d'exemple fictif créé avec liquid-glass-ui. -->
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <title>La Serre Imaginaire — ateliers de jardinage</title>
+  <meta name="description" content="Site d'exemple fictif : des ateliers de jardinage.">
+  <link rel="stylesheet" href="liquid-glass-fonts.css">
+  <link rel="stylesheet" href="liquid-glass.css">
+  <script src="liquid-glass.js" defer></script>
+</head>
+<body data-lg-template="vitrine">
+  <a class="lg-skip" href="#contenu">Aller au contenu</a>
+
+  <header class="lg-topbar lg-glass" data-no-overlap>
+    <a class="lg-brand" href="#">
+      <img class="lg-brand__logo" src="images/logo.svg" alt="">
+      <span class="lg-brand__name">La Serre Imaginaire</span>
+    </a>
+    <nav class="lg-nav" aria-label="Navigation principale">
+      <ul class="lg-nav__list">
+        <li data-repeat><a class="lg-nav__link" href="#" aria-current="page">Accueil</a></li>
+        <li data-repeat><a class="lg-nav__link" href="#services">Ateliers</a></li>
+        <li data-repeat><a class="lg-nav__link" href="#apropos">La serre</a></li>
+        <li data-repeat><a class="lg-nav__link" href="#contact">Contact</a></li>
+      </ul>
+    </nav>
+    <a class="lg-btn lg-btn--primary lg-topbar__cta" href="#contact">Réserver</a>
+    <button class="lg-menu-btn" type="button" aria-expanded="false" aria-controls="lg-drawer" aria-label="Ouvrir le menu" data-open-label="Ouvrir le menu" data-close-label="Fermer le menu" data-nav-label="Menu"><span></span><span></span></button>
+  </header>
+  <div class="lg-drawer lg-glass" id="lg-drawer" data-overlap-ok></div>
+
+  <main class="lg-main" id="contenu" data-lg-scroll>
+    <section class="lg-hero">
+      <div class="lg-hero__panel lg-glass" data-no-overlap>
+        <p class="lg-eyebrow">Ateliers en petit groupe</p>
+        <h1 class="lg-display">Faites pousser vos idées au vert</h1>
+        <p class="lg-lead">Des ateliers pour apprendre à cultiver chez soi, du balcon au potager. Ouverts à tous, débutants compris.</p>
+        <div class="lg-actions" data-no-overlap>
+          <a class="lg-btn lg-btn--primary" href="#contact">Réserver</a>
+          <a class="lg-btn lg-btn--glass lg-glass" href="#services">Voir les ateliers</a>
+        </div>
+      </div>
+      <figure class="lg-hero__media">
+        <img src="images/image.svg" alt="Illustration de collines sous un soleil">
+      </figure>
+    </section>
+
+    <section class="lg-section" id="services">
+      <div class="lg-section__head lg-glass">
+        <h2 class="lg-h2">Nos ateliers</h2>
+        <p class="lg-text">Trois formats pour commencer à votre rythme.</p>
+      </div>
+      <ul class="lg-grid">
+        <li class="lg-card lg-glass" data-repeat>
+          <img class="lg-card__icon" src="images/icone.svg" alt="">
+          <h3 class="lg-h3">Semis de printemps</h3>
+          <p class="lg-text">Choisir ses graines, préparer la terre et réussir ses premières pousses.</p>
+        </li>
+        <li class="lg-card lg-glass" data-repeat>
+          <img class="lg-card__icon" src="images/icone.svg" alt="">
+          <h3 class="lg-h3">Balcon gourmand</h3>
+          <p class="lg-text">Des herbes et des légumes en pots, même avec peu de place et peu de soleil.</p>
+        </li>
+        <li class="lg-card lg-glass" data-repeat>
+          <img class="lg-card__icon" src="images/icone.svg" alt="">
+          <h3 class="lg-h3">Bouturage</h3>
+          <p class="lg-text">Multiplier ses plantes préférées et repartir avec vos boutures.</p>
+        </li>
+      </ul>
+    </section>
+
+    <section class="lg-split" id="apropos">
+      <figure class="lg-split__media">
+        <img src="images/image.svg" alt="Illustration du paysage autour de la serre">
+      </figure>
+      <div class="lg-split__text lg-glass">
+        <p class="lg-eyebrow">La serre</p>
+        <h2 class="lg-h2">Un lieu pour apprendre les mains dans la terre</h2>
+        <p class="lg-text">Chaque séance dure deux heures. Le matériel est fourni et chacun repart avec ce qu'il a planté.</p>
+        <ul class="lg-checks">
+          <li data-repeat>Huit personnes au plus</li>
+          <li data-repeat>Matériel et terreau fournis</li>
+          <li data-repeat>Conseils après la séance</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="lg-cta lg-glass" id="contact">
+      <h2 class="lg-h2">Une place vous attend</h2>
+      <p class="lg-text">Choisissez un atelier et venez mettre les mains dans la terre.</p>
+      <a class="lg-btn lg-btn--primary" href="contact.html">Réserver</a>
+    </section>
+
+    <footer class="lg-footer lg-glass">
+      <p class="lg-footer__brand">La Serre Imaginaire</p>
+      <ul class="lg-footer__links">
+        <li data-repeat><a href="texte.html">Mentions légales</a></li>
+        <li data-repeat><a href="texte.html">Confidentialité</a></li>
+        <li data-repeat><a href="#contact">Contact</a></li>
+      </ul>
+      <p class="lg-footer__legal">© 2026 La Serre Imaginaire. Site d'exemple fictif.</p>
+    </footer>
+  </main>
+</body>
+</html>
