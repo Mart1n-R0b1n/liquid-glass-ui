@@ -1,0 +1,127 @@
+<!doctype html>
+<!-- GABARIT APPLICATION (figé). On ne change QUE : les textes, les attributs src/alt des images,
+     les href des liens, placeholder, title/description, et le nombre de répétitions des éléments data-repeat. -->
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <title>Nom de l'application — tableau de bord</title>
+  <meta name="description" content="Une phrase qui présente l'application.">
+  <link rel="stylesheet" href="liquid-glass-fonts.css">
+  <link rel="stylesheet" href="liquid-glass.css">
+  <script src="liquid-glass.js" defer></script>
+</head>
+<body data-lg-template="application">
+  <a class="lg-skip" href="#contenu">Aller au contenu</a>
+
+  <header class="lg-topbar lg-glass" data-no-overlap>
+    <a class="lg-brand" href="#">
+      <img class="lg-brand__logo" src="images/logo.svg" alt="">
+      <span class="lg-brand__name">Nom de l'application</span>
+    </a>
+    <nav class="lg-nav" aria-label="Navigation principale">
+      <ul class="lg-nav__list">
+        <li data-repeat><a class="lg-nav__link" href="#" aria-current="page">Tableau de bord</a></li>
+        <li data-repeat><a class="lg-nav__link" href="#">Éléments</a></li>
+        <li data-repeat><a class="lg-nav__link" href="#">Rapports</a></li>
+        <li data-repeat><a class="lg-nav__link" href="#">Réglages</a></li>
+      </ul>
+    </nav>
+    <a class="lg-btn lg-btn--primary lg-topbar__cta" href="#">Nouvel élément</a>
+    <button class="lg-menu-btn" type="button" aria-expanded="false" aria-controls="lg-drawer" aria-label="Ouvrir le menu" data-open-label="Ouvrir le menu" data-close-label="Fermer le menu" data-nav-label="Menu"><span></span><span></span></button>
+  </header>
+  <div class="lg-drawer lg-glass" id="lg-drawer" data-overlap-ok></div>
+
+  <main class="lg-main lg-app" id="contenu" data-lg-scroll>
+    <div class="lg-app__head lg-glass" data-no-overlap>
+      <div class="lg-app__titles">
+        <p class="lg-eyebrow">Espace de travail</p>
+        <h1 class="lg-title">Titre de la page</h1>
+      </div>
+      <div class="lg-actions" data-no-overlap>
+        <button class="lg-btn lg-btn--glass lg-glass" type="button">Action secondaire</button>
+        <button class="lg-btn lg-btn--primary" type="button">Action principale</button>
+      </div>
+    </div>
+
+    <ul class="lg-stats">
+      <li class="lg-stat lg-glass" data-repeat>
+        <p class="lg-stat__label">Premier indicateur</p>
+        <p class="lg-stat__value">1 234</p>
+        <p class="lg-stat__delta">+12 % ce mois-ci</p>
+      </li>
+      <li class="lg-stat lg-glass" data-repeat>
+        <p class="lg-stat__label">Deuxième indicateur</p>
+        <p class="lg-stat__value">56 %</p>
+        <p class="lg-stat__delta">+3 points</p>
+      </li>
+      <li class="lg-stat lg-glass" data-repeat>
+        <p class="lg-stat__label">Troisième indicateur</p>
+        <p class="lg-stat__value">78</p>
+        <p class="lg-stat__delta">+5 cette semaine</p>
+      </li>
+    </ul>
+
+    <div class="lg-app__body">
+      <section class="lg-panel lg-glass" aria-labelledby="lg-list-title">
+        <div class="lg-panel__head" data-no-overlap>
+          <h2 class="lg-h3" id="lg-list-title">Titre de la liste</h2>
+          <label class="lg-search">
+            <span class="lg-sr-only">Rechercher</span>
+            <input type="search" placeholder="Rechercher…">
+          </label>
+        </div>
+        <ul class="lg-rows">
+          <li data-repeat>
+            <button class="lg-row" type="button" aria-pressed="true">
+              <img class="lg-row__avatar" src="images/avatar.svg" alt="">
+              <span class="lg-row__main"><span class="lg-row__title">Premier élément</span><span class="lg-row__meta">Détail court</span></span>
+              <span class="lg-badge">Statut</span>
+            </button>
+          </li>
+          <li data-repeat>
+            <button class="lg-row" type="button" aria-pressed="false">
+              <img class="lg-row__avatar" src="images/avatar.svg" alt="">
+              <span class="lg-row__main"><span class="lg-row__title">Deuxième élément</span><span class="lg-row__meta">Détail court</span></span>
+              <span class="lg-badge">Statut</span>
+            </button>
+          </li>
+          <li data-repeat>
+            <button class="lg-row" type="button" aria-pressed="false">
+              <img class="lg-row__avatar" src="images/avatar.svg" alt="">
+              <span class="lg-row__main"><span class="lg-row__title">Troisième élément</span><span class="lg-row__meta">Détail court</span></span>
+              <span class="lg-badge">Statut</span>
+            </button>
+          </li>
+          <li data-repeat>
+            <button class="lg-row" type="button" aria-pressed="false">
+              <img class="lg-row__avatar" src="images/avatar.svg" alt="">
+              <span class="lg-row__main"><span class="lg-row__title">Quatrième élément</span><span class="lg-row__meta">Détail court</span></span>
+              <span class="lg-badge">Statut</span>
+            </button>
+          </li>
+        </ul>
+      </section>
+
+      <aside class="lg-panel lg-glass" aria-labelledby="lg-detail-title">
+        <img class="lg-detail__media" src="images/image.svg" alt="Description de l'image">
+        <h2 class="lg-h3" id="lg-detail-title">Élément sélectionné</h2>
+        <p class="lg-text">Une phrase qui résume l'élément sélectionné.</p>
+        <dl class="lg-facts">
+          <div data-repeat><dt>Propriété</dt><dd>Valeur</dd></div>
+          <div data-repeat><dt>Propriété</dt><dd>Valeur</dd></div>
+          <div data-repeat><dt>Propriété</dt><dd>Valeur</dd></div>
+        </dl>
+        <div class="lg-actions" data-no-overlap>
+          <button class="lg-btn lg-btn--primary" type="button">Ouvrir</button>
+        </div>
+      </aside>
+    </div>
+
+    <footer class="lg-footer lg-glass">
+      <p class="lg-footer__legal">© Année Nom de l'application.</p>
+    </footer>
+  </main>
+</body>
+</html>

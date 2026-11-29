@@ -1,0 +1,182 @@
+---
+name: "liquid-glass-ui"
+description: "Créer un site en vrai Liquid Glass façon Apple à partir de cinq gabarits figés (Vitrine, Application, Texte, Contact, Connexion avec code) : même charte graphique et même disposition pour tous les sites, seuls textes et images changent. Réfraction WebGL partout, thème clair/sombre automatique, barre en haut + tiroir mobile, ressorts, lisibilité à la demande, mise en page sans chevauchement."
+---
+
+# Liquid Glass UI : kit figé
+
+À utiliser quand l'utilisateur veut un site ou une interface « liquid glass ».
+
+**Règle d'or : on ne dessine rien.** Tous les sites faits avec ce skill, par n'importe quelle instance de Claude, ont exactement la même charte graphique et la même disposition. On choisit un gabarit, on le copie, et on ne change **que les textes et les images**. Un script vérifie le résultat.
+
+## Fichiers du skill
+- `gabarits/vitrine.html` : site de présentation (accueil, services, à propos, contact).
+- `gabarits/application.html` : interface d'application (tableau de bord, liste, détail).
+- `gabarits/texte.html` : page de texte (mentions légales, confidentialité, article).
+- `gabarits/contact.html` : formulaire de contact + coordonnées.
+- `gabarits/connexion.html` : écran de code à 4 chiffres (OTP) animé.
+- `liquid-glass.css` : charte graphique complète (couleurs claires et sombres, polices, tailles, espacements, composants, points de rupture). **Figé.**
+- `liquid-glass.js` : moteur de rendu (réfraction WebGL, aberration, liseré, ressorts, lisibilité, tiroir, garde anti-chevauchement) et montage automatique. **Figé.**
+- `liquid-glass-fonts.css` : polices Outfit et Figtree intégrées (WOFF2 en data-URI, licence SIL OFL 1.1). **Figé.**
+- `images/` : images d'exemple (logo, icône, avatar, image), à remplacer.
+- `verifier.py` : vérifie qu'une page respecte son gabarit à l'identique.
+
+## Procédure (toujours la même)
+1. **Choisir le gabarit de chaque page** :
+   - « Vitrine » (`index.html`) pour un site qui présente quelque chose (entreprise, produit, portfolio, association, événement) ;
+   - « Application » pour un outil où l'on consulte ou gère des données (tableau de bord, gestion, suivi) ;
+   - « Texte » pour les mentions légales, la confidentialité ou un article ;
+   - « Contact » pour la page de contact ;
+   - « Connexion » pour la saisie d'un code reçu (vérification, connexion en deux étapes).
+   - Un site vitrine type : `index.html` (Vitrine) + `contact.html` (Contact) + `mentions-legales.html` (Texte). Les liens du menu et du pied de page pointent vers ces fichiers.
+   - Si la demande ne permet pas de choisir, demander à l'utilisateur. Ne jamais mélanger deux gabarits dans une page.
+2. **Créer le dossier du site** : copier le gabarit en `index.html` (une page par fichier si plusieurs pages, chacune copiée d'un gabarit), copier `liquid-glass.css`, `liquid-glass.js`, `liquid-glass-fonts.css` et le dossier `images/` à côté, **sans les modifier**.
+3. **Remplacer uniquement le contenu**, dans la langue de l'utilisateur (français s'il écrit en français) :
+   - les textes entre les balises (titres, paragraphes, liens, libellés de boutons, valeurs, « Aller au contenu », « Rechercher ») ;
+   - les libellés invisibles : `aria-label` (navigation, bouton menu) et, sur le bouton menu, `data-open-label`, `data-close-label`, `data-nav-label` ;
+   - `<title>` et `<meta name="description" content>` ;
+   - les images : attribut `src` (fichier de l'utilisateur ou image adaptée dans `images/`) et `alt` (description réelle ; `alt=""` pour un logo ou une icône décorative) ;
+   - les destinations des liens (`href`), l'`action` des formulaires, le `placeholder` du champ de recherche, `lang` de la page ;
+   - l'état de départ : `aria-current="page"` sur le lien de menu de la page affichée (sur chaque page d'un site à plusieurs pages), `aria-pressed="true"` sur la ligne sélectionnée au départ (une seule) ;
+   - le nombre d'éléments marqués `data-repeat` (liens du menu, cartes, avantages, indicateurs, lignes, propriétés, liens du pied de page) : dupliquer ou retirer un élément en gardant exactement sa structure. Au moins un élément par liste.
+   - seule balise ajoutable : dans un paragraphe courant de la page « Texte » (`p.lg-prose`), des liens `<a href>`, `<strong>`, `<em>` et `<br>`, sans `class` ni `style` ;
+4. **Ne rien changer d'autre** : aucune balise, classe, attribut `style`, `<style>`, `<script>`, police, couleur, taille, section, ordre, ni CSS ou JS en plus. Une section du gabarit dont le site n'a pas besoin garde quand même sa place : lui donner un contenu pertinent.
+5. **Vérifier** : `python3 <dossier du skill>/verifier.py <dossier du site>/*.html` doit afficher « Conforme au gabarit. ». Il contrôle la structure, les fichiers figés, les longueurs maximales des textes, le nombre de liens du menu (6 au plus) et la présence des images locales. Sinon, corriger (raccourcir un texte plutôt que toucher au CSS) jusqu'à ce que ce soit le cas.
+6. **Contrôler les deux écrans** dans un navigateur (voir « Contrôle avant livraison »).
+
+Si l'utilisateur demande un changement de charte, de disposition ou un nouveau type de page : expliquer que le skill impose une charte unique, et proposer de modifier le kit lui-même (les fichiers du skill), ce qui changera tous les futurs sites.
+
+## Longueurs maximales (vérifiées par `verifier.py`)
+Pour que tous les sites gardent la même mise en page, chaque texte a une longueur maximale (en caractères, espaces comprises) :
+
+| Élément | Max | Élément | Max |
+|---|---|---|---|
+| Nom du site (barre) | 24 | Lien du menu | 18 |
+| Bouton (barre ou page) | 22 / 24 | Étiquette au-dessus d'un titre | 32 |
+| Grand titre d'accueil | 60 | Titre de page | 48 |
+| Titre de section | 64 | Titre de carte, panneau, intertitre | 48 |
+| Chapeau d'accueil | 220 | Paragraphe court (cartes, sections) | 280 |
+| Paragraphe de page de texte | 1200 | Indicateur : libellé / valeur / évolution | 32 / 12 / 32 |
+| Ligne de liste : titre / détail | 40 / 48 | Badge | 14 |
+| Pied de page : nom / mentions | 32 / 120 | Libellé de champ | 32 |
+
+Pour un titre ou une phrase à plusieurs états (`data-state`, pages Connexion et Contact), la limite s'applique à chaque état séparément.
+
+Au plus 6 liens dans le menu. Un texte plus long se découpe en plusieurs paragraphes (`data-repeat`) ou se raccourcit.
+
+## Formulaire de contact
+- Champs fixes : nom, e-mail, sujet, message, tous obligatoires (vérifiés par le navigateur).
+- Destination dans l'attribut `action` du formulaire :
+  - adresse d'un service de formulaires ou d'un script serveur (`https://…`) : envoi en arrière-plan, « Envoi en cours… » puis « Message envoyé » ou « L'envoi a échoué » selon la vraie réponse du serveur ;
+  - `mailto:adresse@exemple.fr` : ouvre la messagerie du visiteur avec le message prêt ;
+  - `#` (gabarit tel quel) : le formulaire annonce « Formulaire non relié » et n'envoie rien. Ne jamais livrer un site en `#` sans le dire à l'utilisateur, ni faire croire qu'un message est parti.
+- Demander à l'utilisateur quelle destination utiliser. Aucune adresse ni service tiers inventés.
+
+## Écran de connexion (code à 4 chiffres)
+Chorégraphie figée, entièrement dans le moteur :
+1. Un seul champ invisible (clavier numérique, remplissage automatique du code reçu par SMS) au-dessus de 4 cases de verre ; chaque chiffre apparaît avec un petit rebond, un curseur clignote dans la case active.
+2. Au 4e chiffre, les cases glissent en carré 2×2 (ressort), puis 4 barres se dessinent l'une après l'autre entre les cases (haut gauche→droite, droite haut→bas, bas droite→gauche, gauche bas→haut).
+3. Code accepté : cases et barres passent au vert, les cases convergent au centre et disparaissent, une case-coche apparaît en ressort avec la coche qui se dessine, un anneau qui s'étend et des particules. Titre, phrase d'état et boutons changent en fondu croisé (aucun texte remplacé d'un coup, aucune hauteur qui change).
+4. Code refusé : les cases reviennent en ligne, petite secousse, « Code incorrect », champ vidé.
+- `action="#"` (gabarit tel quel) : **démonstration**, tout code est accepté, la mention « Mode démo » et le bouton « Rejouer » (séquence inversée en douceur) sont visibles. Avec une vraie adresse dans `action`, le code est envoyé au serveur, le résultat dépend de sa réponse (2xx = accepté), et la mention démo et « Rejouer » disparaissent.
+- La vérification réelle d'un code se fait toujours côté serveur, jamais dans la page.
+
+## Les deux écrans
+Le point de rupture est **860 px**. Les deux écrans sont réglés par le kit : rien à adapter à la main.
+
+| | Ordinateur (860 px et plus) | Mobile et petite tablette (moins de 860 px) |
+|---|---|---|
+| Menu | barre complète (tiroir seulement si les liens ne tiennent pas) | logo + nom + bouton menu, liens et action dans le tiroir |
+| Nom long | affiché en entier | raccourci par des points de suspension |
+| Accueil, image + texte, liste + détail, formulaire + coordonnées | côte à côte | l'un sous l'autre |
+| Page de texte, connexion | colonne centrée (780 px / 540 px max) | pleine largeur |
+| Cartes et indicateurs | autant de colonnes que la largeur le permet (260 px et 220 px minimum) | idem, le plus souvent une colonne sur téléphone |
+| Haut de la zone de contenu | coupe sous la barre, jamais derrière | fondu courbe sous la barre, sans coupure nette |
+| Lumière du liseré | suit le curseur | suit le défilement |
+| Survol | surfaces qui gonflent, bouton principal qui se soulève | pas de survol, écrasement au toucher |
+| Résolution du verre | jusqu'à 2 × | jusqu'à 1,5 × (batterie) |
+
+Un écran tactile large (860 px et plus) a la disposition « ordinateur » avec la lumière et la résolution « tactile ».
+
+## Mobile sans scintillement (assuré par le kit)
+- Fond **fixe** (jamais animé), dessiné dans un canvas `position: fixed` de hauteur `100lvh` : il ne se redimensionne pas quand la barre d'adresse bouge.
+- Dégradés `radial-gradient`, aucun `filter: blur()` sur de grandes formes.
+- `overscroll-behavior: none`, pas de défilement horizontal (`overflow-x: clip` sur la zone de contenu).
+- Aucun suivi du doigt ni parallaxe ; le verre n'est redessiné que si quelque chose change.
+- Marges qui respectent les zones sûres (`env(safe-area-inset-*)`, `viewport-fit=cover`).
+
+## Ce que le kit impose (identique partout)
+- **Menus** : barre de verre en haut, flottante (logo + nom à gauche, liens au centre, action principale à droite). Sous 860 px de large, ou plus large si les liens ne tiennent pas dans la barre, les liens et l'action passent dans un **tiroir** ouvert par le bouton menu (deux traits qui deviennent une croix). Le tiroir est rempli automatiquement à partir des liens de la barre : on ne les écrit qu'une fois. Échap ferme le tiroir, le focus y entre à l'ouverture et revient au bouton à la fermeture, le contenu derrière devient inerte.
+- **Gabarit Vitrine** : barre → bloc d'accueil (panneau de verre avec étiquette, grand titre, chapeau, deux boutons + image) → section de cartes → section image + texte avec liste d'avantages → bloc d'appel à l'action → pied de page.
+- **Gabarit Application** : barre → en-tête (étiquette, titre, deux boutons) → indicateurs → liste avec recherche + panneau de détail (côte à côte sur grand écran, l'un sous l'autre sous 860 px) → pied de page. Cliquer une ligne la sélectionne (une seule à la fois). La liste et le détail sont une maquette : la recherche ne filtre pas et le détail ne change pas au clic ; relier de vraies données demande du code hors kit (le dire).
+- **Gabarit Texte** : barre → en-tête (étiquette, titre, date de mise à jour) → panneau de texte (intertitres et paragraphes répétables) → pied de page.
+- **Gabarit Contact** : barre → en-tête → formulaire + panneau de coordonnées (image et liste de propriétés) → pied de page.
+- **Gabarit Connexion** : barre → panneau centré avec le code à 4 chiffres → pied de page.
+- **Zone de contenu** : elle défile sous la barre, jamais derrière (rien ne passe sous le verre de la barre). Sur mobile (< 860 px), pas de coupure nette : les éléments qui montent s'effacent en fondu (24 px) en suivant la courbure du bas de la barre, texte et images (masque CSS) comme surfaces de verre (shader). La disposition au repos est inchangée.
+- **Tout texte est posé sur du verre** (barre, panneaux, cartes, en-têtes de section, pied de page) : la lisibilité automatique s'applique donc à tous les textes. Seules les images sont posées directement sur le fond.
+- **Thème clair ou sombre automatique** selon le réglage de l'appareil (`prefers-color-scheme`) ; bascule en direct si l'utilisateur change de réglage. Les deux palettes sont dans `liquid-glass.css`, le moteur les lit (fond, teinte du verre, voile, liseré, ombre).
+- **Polices** : Outfit (titres, chiffres, graisses 700/800) + Figtree (texte, 400/600/700), intégrées au kit (latin et latin étendu). Aucune requête vers Google Fonts ni un autre service ; ne jamais ajouter de lien de police externe. Repli système pour les autres alphabets.
+- **Fond** : dégradés et rubans dessinés par le moteur, aux couleurs du thème. Jamais de texte ni de lettres dans le fond.
+
+## Moteur Liquid Glass (dans `liquid-glass.js`, rien à écrire)
+- Un canvas WebGL plein écran dessine le fond et toutes les surfaces `.lg-glass` en une passe. WebGL 1 existe sur Chrome, Edge, Safari (macOS, iOS), Firefox et Android : vraie réfraction partout.
+- Par surface : **réfraction convexe** dans le biseau (effet loupe, bords courbés), **aberration chromatique** sur les zones de forte courbure, **liseré** fin et asymétrique qui suit la lumière (curseur sur ordinateur, défilement sur tactile), **ombre portée** douce.
+- Réglages figés par type de surface (barre, tiroir, panneaux, cartes, indicateurs, bouton de verre) dans `PRESETS` ; leurs rayons sont égaux aux `border-radius` du CSS.
+- Seules les surfaces visibles à l'écran comptent (au moins 13 en même temps sur la plupart des appareils) ; la barre et le tiroir passent toujours au-dessus.
+- Repli translucide (sans réfraction) seulement si WebGL est absent ou perdu, ou pour les surfaces en trop au-delà de la limite ; retour automatique. Dans ce repli, le flou CSS n'apparaît que si la lisibilité l'exige.
+- Interdit : `backdrop-filter: blur()` seul, `backdrop-filter: url()`, faux verre en `rgba` + bordure, `ease`/`ease-in-out` sur les transformations.
+
+## Lisibilité du texte (automatique)
+**Par défaut le verre est net, sans flou.** Le flou n'apparaît que :
+1. si le fond rend un texte d'une surface peu lisible (le moteur mesure le contraste WCAG sous chaque texte 5 fois par seconde, une fois par seconde au repos ; flou au-delà de 8 % de fond gênant, retiré sous 3 % après 1,5 s) ;
+2. en mode accessibilité : réglage système (`prefers-reduced-transparency`, `prefers-contrast: more`, `forced-colors`) ou `LiquidGlass.accessibility = true`.
+Alors le centre de la surface montre le fond très flou (~30 px, force 1) sous un voile aux couleurs du thème (0,65, ou 0,75 en mode accessibilité) ; le biseau garde la réfraction ; fondu progressif. Ne jamais ajouter de flou, voile ou halo en CSS, ne pas baisser ces valeurs. Les gabarits n'ont pas de bouton « accessibilité » : c'est le réglage système qui l'active.
+
+L'analyse lit le texte HTML et les champs remplis, pas le texte contenu dans une image : ne jamais mettre d'information écrite dans une image.
+
+## Durées des animations (règle figée)
+- **Animation régulière** (vue souvent : survol, clic, rebond des surfaces, tiroir, bouton menu, fondu des textes d'état, apparition d'un chiffre, flou de lisibilité) : **0,5 s au plus**.
+- **Animation occasionnelle** (vue rarement : la séquence du code à 4 chiffres, du 4e chiffre jusqu'à la fin de la coche, de l'anneau et des particules ; « Rejouer » ; code refusé) : **3 s au plus en tout**. Aujourd'hui 2,3 à 2,7 s pour un code accepté. L'attente de la réponse du serveur n'est pas comptée.
+- La fin d'un ressort est l'instant où il reste moins de 0,1 % de la course. Les raideurs du moteur et `--lg-spring` (≈ 0,45 s) sont réglées pour respecter la règle : ne jamais allonger une animation.
+- Hors règle : le curseur qui clignote dans la case active (indicateur continu) et l'animation du fond (désactivée dans les gabarits).
+
+## Physique organique
+Cartes, indicateurs, grands panneaux et boutons de verre gonflent au survol, s'écrasent au clic et rebondissent en ressort (propriété `scale`) ; barre, tiroir, en-têtes et pied de page ne bougent pas. Les transitions CSS du kit (tiroir, menu, survols) utilisent la courbe de ressort `--lg-spring` injectée par le moteur : aucune apparition brutale. `prefers-reduced-motion` coupe ressorts et transitions.
+
+## Mise en page sans chevauchement
+Assurée par le kit : grilles et flex avec `gap`, conteneurs `data-no-overlap`, aucun positionnement absolu pour la mise en page. La garde du moteur (`LiquidGlass.guard()`) repasse un conteneur en colonne si deux éléments se touchent et signale chevauchements et débordements dans la console. Des textes trop longs peuvent la déclencher : raccourcir le texte, ne jamais toucher au CSS.
+
+## Images
+- Formats web (JPEG, PNG, WebP, SVG). Elles sont recadrées par le kit (`object-fit: cover`) aux proportions fixes : accueil 4:3, image + texte 5:4, détail 16:10, icônes et avatars carrés.
+- Placer les fichiers dans `images/` et changer seulement `src`. Une image n'est jamais derrière une surface de verre.
+
+## Accessibilité (déjà dans le kit)
+Lien « Aller au contenu », repères (`header`, `nav`, `main`, `footer`), focus visible, tiroir accessible au clavier, lignes sélectionnables annoncées (`aria-pressed`), contrastes vérifiés dans les deux thèmes. À la charge du contenu : des `alt` qui décrivent vraiment les images, des libellés de liens explicites.
+
+## Livraison
+Un dossier : `index.html` (et autres pages éventuelles), `liquid-glass.css`, `liquid-glass.js`, `liquid-glass-fonts.css`, `images/`. Le site s'ouvre directement dans un navigateur, sans serveur, installation ni connexion.
+
+## Contrôle avant livraison (les deux écrans)
+Partout (chaque page) : `verifier.py` conforme, aucune erreur console, `LiquidGlass.refraction === true`, `LiquidGlass.guard()` renvoie `[]`, images toutes affichées, thème clair **et** sombre.
+
+**Ordinateur** (1024 et 1280 px) :
+- barre complète sur une ligne, rien qui dépasse ;
+- blocs côte à côte, survol des surfaces ;
+- le contenu défile sous la barre sans passer derrière.
+
+**Mobile** (320, 390 et 768 px) :
+- bouton menu visible ; le tiroir s'ouvre, montre tous les liens et l'action, se ferme avec le bouton, un lien ou Échap ;
+- une page défilée : les éléments s'effacent en suivant la courbure de la barre, sans bord net ;
+- au repos, 28 px entre la barre et le premier bloc (sauf page Connexion : la carte est centrée verticalement, l'écart est plus grand sur un écran haut) ; aucun défilement horizontal.
+
+**Pages particulières** : formulaire de contact (champ vide refusé, message selon la destination), écran de code (saisie de 4 chiffres, animation jusqu'à la coche en 3 s au plus, « Rejouer » en démo).
+
+**Durées** : animations régulières ≤ 0,5 s, séquence du code ≤ 3 s (voir « Durées des animations »).
+
+Si un point ne peut pas être contrôlé (pas de navigateur, pas de téléphone réel), le dire à l'utilisateur.
+
+## Limites à annoncer
+- « Identique » veut dire même charte et même disposition. Des textes plus longs changent les retours à la ligne et peuvent faire passer la barre en tiroir plus tôt.
+- Les polices intégrées couvrent les alphabets latins ; un texte en grec, cyrillique, arabe, etc. s'affiche avec la police du système.
+- Le verre ne réfracte que le fond du moteur, pas les images de la page.
+- Le kit a cinq gabarits. Pour un autre type de page (boutique, galerie, blog avec liste d'articles, inscription avec mot de passe…), le dire et proposer d'ajouter un gabarit figé au kit.
