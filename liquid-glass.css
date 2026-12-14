@@ -217,6 +217,74 @@ button, input { font: inherit; color: inherit; }
   }
 }
 
+/* ---------- Onglets du bas (mobile) ----------
+   Construits par liquid-glass.js à partir des liens de la barre (icône data-icon de chaque lien).
+   Sous 860 px, ils remplacent le bouton menu et le tiroir ; l'action principale reste dans la barre du haut.
+   Jusqu'à 6 pages : toutes en onglets. Au-delà : 5 onglets et un bouton rond « ⋯ » qui ouvre une feuille. */
+.lg-tabbar { display: none; }
+@media (max-width: 859px) {
+  .lg-has-tabbar body { grid-template-rows: auto minmax(0, 1fr) auto; }
+  .lg-has-tabbar .lg-topbar > .lg-menu-btn, .lg-has-tabbar .lg-drawer { display: none; }
+  .lg-has-tabbar .lg-topbar > .lg-topbar__cta { display: inline-flex; margin-left: auto; min-height: 38px; padding: 0 14px; font-size: 14px; }
+  .lg-has-tabbar .lg-tabbar {
+    position: relative; z-index: 3; display: flex; gap: 8px;
+    margin: 8px var(--lg-gutter) max(10px, env(safe-area-inset-bottom));
+  }
+  /* Le contenu s'efface aussi en bas, au-dessus des onglets (même fondu que sous la barre). */
+  .lg-has-tabbar .lg-main {
+    --lg-foot: linear-gradient(to top, transparent, rgba(0, 0, 0, .16) calc(var(--lg-bar-fade) * .25),
+      rgba(0, 0, 0, .5) calc(var(--lg-bar-fade) * .5), rgba(0, 0, 0, .84) calc(var(--lg-bar-fade) * .75), #000 var(--lg-bar-fade));
+    padding-bottom: calc(28px + var(--lg-bar-fade));
+    scroll-padding-bottom: calc(var(--lg-bar-fade) + 4px);
+    -webkit-mask-image: var(--lg-foot), var(--lg-mask);
+    mask-image: var(--lg-foot), var(--lg-mask);
+    -webkit-mask-size: 100% 100%, var(--lg-mask-size);
+    mask-size: 100% 100%, var(--lg-mask-size);
+    -webkit-mask-position: 0 0, var(--lg-mask-pos);
+    mask-position: 0 0, var(--lg-mask-pos);
+    -webkit-mask-composite: source-in, source-over, source-over, source-over, source-over, source-over, source-over;
+    mask-composite: intersect, add, add, add, add, add, add;
+  }
+}
+.lg-tabbar svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.lg-tabbar__tabs { flex: 1; min-width: 0; display: flex; height: 58px; padding: 5px; border-radius: 999px; }
+.lg-tabbar__tabs li { flex: 1 1 0; min-width: 0; display: flex; }
+.lg-tabbar__tab {
+  flex: 1; display: grid; place-items: center; border-radius: 999px; color: var(--lg-ink-2);
+  transition: background-color var(--lg-dur) var(--lg-ease), color var(--lg-dur) var(--lg-ease);
+}
+.lg-tabbar__tab[aria-current] { background: var(--lg-accent-soft); color: var(--lg-accent); }
+.lg-tabbar__more {
+  flex: none; display: grid; place-items: center; width: 58px; height: 58px; padding: 0;
+  border: 0; border-radius: 999px; color: var(--lg-ink); cursor: pointer;
+}
+.lg-tabbar__more[aria-current]:not([aria-expanded="true"]) { color: var(--lg-accent); }
+.lg-tabbar__more span {
+  grid-area: 1 / 1; width: 5px; height: 5px; border-radius: 5px; background: currentColor;
+  transition: width var(--lg-dur) var(--lg-ease), height var(--lg-dur) var(--lg-ease), translate var(--lg-dur) var(--lg-ease),
+    rotate var(--lg-dur) var(--lg-ease), opacity var(--lg-dur) var(--lg-ease);
+}
+.lg-tabbar__more span:first-child { translate: -8px 0; }
+.lg-tabbar__more span:last-child { translate: 8px 0; }
+.lg-tabbar__more[aria-expanded="true"] span { width: 20px; height: 2px; translate: 0; }
+.lg-tabbar__more[aria-expanded="true"] span:first-child { rotate: 45deg; }
+.lg-tabbar__more[aria-expanded="true"] span:last-child { rotate: -45deg; }
+.lg-tabbar__more[aria-expanded="true"] span:nth-child(2) { opacity: 0; }
+.lg-tabbar__sheet {
+  position: absolute; left: 0; right: 0; bottom: calc(100% + 12px); padding: 10px; border-radius: 28px;
+  opacity: 0; visibility: hidden; translate: 0 10px;
+  transition: opacity var(--lg-dur) var(--lg-ease), translate var(--lg-dur) var(--lg-ease), visibility 0s linear var(--lg-dur);
+}
+.lg-tabbar__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.lg-tabbar__tile {
+  display: grid; justify-items: center; align-content: center; gap: 6px; min-height: 84px; padding: 12px 6px;
+  border-radius: 18px; background: var(--lg-chip); color: var(--lg-ink); text-decoration: none; text-align: center;
+  font: 600 13px/1.25 var(--lg-font); overflow-wrap: anywhere;
+}
+.lg-tabbar__tile[aria-current] { background: var(--lg-chip-strong); box-shadow: inset 0 0 0 1.5px var(--lg-accent); color: var(--lg-accent); }
+.lg-sheet-open .lg-tabbar__sheet { opacity: 1; visibility: visible; translate: 0; transition-delay: 0s; }
+.lg-sheet-open .lg-main { opacity: 0; visibility: hidden; transition: opacity var(--lg-dur) var(--lg-ease), visibility 0s linear var(--lg-dur); }
+
 /* ---------- Gabarit Vitrine ---------- */
 .lg-hero { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: 24px; align-items: center; }
 .lg-hero__panel { display: grid; gap: 18px; justify-items: start; padding: clamp(24px, 4.5vw, 48px); border-radius: 32px; }

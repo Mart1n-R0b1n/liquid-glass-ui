@@ -1,6 +1,6 @@
 ---
 name: "liquid-glass-ui"
-description: "Créer un site en vrai Liquid Glass façon Apple à partir de dix gabarits figés (Vitrine, Application, Texte, Contact, Connexion avec code, Galerie, Articles, Tarifs, FAQ, Libre à blocs au choix), jusqu'à 10 pages dans le menu : même charte graphique et même disposition pour tous les sites. Réfraction WebGL partout, thème clair/sombre automatique, barre en haut + tiroir mobile, ressorts, lisibilité à la demande, mise en page sans chevauchement."
+description: "Créer un site en vrai Liquid Glass façon Apple à partir de dix gabarits figés (Vitrine, Application, Texte, Contact, Connexion avec code, Galerie, Articles, Tarifs, FAQ, Libre à blocs au choix), jusqu'à 10 pages dans le menu : même charte graphique et même disposition pour tous les sites. Réfraction WebGL partout, thème clair/sombre automatique, barre en haut + onglets à icônes en bas sur mobile, ressorts, lisibilité à la demande, mise en page sans chevauchement."
 ---
 
 # Liquid Glass UI : kit figé
@@ -21,7 +21,7 @@ description: "Créer un site en vrai Liquid Glass façon Apple à partir de dix 
 - `gabarits/faq.html` : questions et réponses, toutes visibles.
 - `gabarits/libre.html` : page propre au site, composée avec les blocs du kit.
 - `liquid-glass.css` : charte graphique complète (couleurs claires et sombres, polices, tailles, espacements, composants, points de rupture). **Figé.**
-- `liquid-glass.js` : moteur de rendu (réfraction WebGL, aberration, liseré, ressorts, lisibilité, tiroir, garde anti-chevauchement) et montage automatique. **Figé.**
+- `liquid-glass.js` : moteur de rendu (réfraction WebGL, aberration, liseré, ressorts, lisibilité, tiroir, onglets du bas, garde anti-chevauchement) et montage automatique. **Figé.**
 - `liquid-glass-fonts.css` : polices Outfit et Figtree intégrées (WOFF2 en data-URI, licence SIL OFL 1.1). **Figé.**
 - `images/` : images d'exemple (logo, icône, avatar, image), à remplacer.
 - `verifier.py` : vérifie qu'une page respecte son gabarit à l'identique.
@@ -45,12 +45,13 @@ description: "Créer un site en vrai Liquid Glass façon Apple à partir de dix 
    - les libellés invisibles : `aria-label` (navigation, bouton menu) et, sur le bouton menu, `data-open-label`, `data-close-label`, `data-nav-label`, `data-more-label` (texte du bouton « Plus ») ;
    - `<title>` et `<meta name="description" content>` ;
    - les images : attribut `src` (fichier de l'utilisateur ou image adaptée dans `images/`) et `alt` (description réelle ; `alt=""` pour un logo ou une icône décorative) ;
+   - l'icône de chaque lien du menu, **obligatoire** : `data-icon` (voir « Menu et pages ») ;
    - les destinations des liens (`href`), l'`action` des formulaires, le `placeholder` du champ de recherche, `lang` de la page ;
    - l'état de départ : `aria-current="page"` sur le lien de menu de la page affichée (sur chaque page d'un site à plusieurs pages), `aria-pressed="true"` sur la ligne sélectionnée au départ (une seule) ;
    - le nombre d'éléments marqués `data-repeat` (liens du menu, cartes, avantages, indicateurs, lignes, propriétés, visuels, articles, formules, questions, liens du pied de page) : dupliquer ou retirer un élément en gardant exactement sa structure. Au moins un élément par liste.
    - seule balise ajoutable : dans un paragraphe courant (`p.lg-prose` : pages « Texte », « FAQ » et blocs « Libre »), des liens `<a href>`, `<strong>`, `<em>` et `<br>`, sans `class` ni `style` ;
 4. **Ne rien changer d'autre** (hors choix des blocs d'une page « Libre ») : aucune balise, classe, attribut `style`, `<style>`, `<script>`, police, couleur, taille, section, ordre, ni CSS ou JS en plus. Une section du gabarit dont le site n'a pas besoin garde quand même sa place : lui donner un contenu pertinent.
-5. **Vérifier** : `python3 <dossier du skill>/verifier.py <dossier du site>/*.html` doit afficher « Conforme au gabarit. ». Il contrôle la structure, les fichiers figés, les longueurs maximales des textes, le nombre de liens du menu (10 au plus), la présence des images locales et, entre les pages d'un même dossier, la même barre et le même pied de page. Toujours passer toutes les pages en une seule commande. Sinon, corriger (raccourcir un texte plutôt que toucher au CSS) jusqu'à ce que ce soit le cas.
+5. **Vérifier** : `python3 <dossier du skill>/verifier.py <dossier du site>/*.html` doit afficher « Conforme au gabarit. ». Il contrôle la structure, les fichiers figés, les longueurs maximales des textes, le nombre de liens du menu (10 au plus), l'icône de chaque lien du menu, la présence des images locales et, entre les pages d'un même dossier, la même barre et le même pied de page. Toujours passer toutes les pages en une seule commande. Sinon, corriger (raccourcir un texte plutôt que toucher au CSS) jusqu'à ce que ce soit le cas.
 6. **Contrôler les deux écrans** dans un navigateur (voir « Contrôle avant livraison »).
 
 Si l'utilisateur demande un changement de charte, de disposition ou un bloc qui n'existe pas : expliquer que le skill impose une charte unique, et proposer de modifier le kit lui-même (les fichiers du skill), ce qui changera tous les futurs sites.
@@ -58,7 +59,9 @@ Si l'utilisateur demande un changement de charte, de disposition ou un bloc qui 
 ## Menu et pages
 - Toutes les pages d'un site ont **la même barre et le même pied de page** : on choisit sa page au même endroit partout. Seul `aria-current="page"` change, sur le lien de la page affichée. Les liens utilisent les mêmes destinations partout (`index.html#services`, pas `#` ni une adresse propre à la page).
 - **10 pages au plus dans le menu.** Jusqu'à 6, la barre les montre toutes. À partir de 7, elle montre les **5 premières** puis un bouton **« Plus »** (ajouté par le moteur) qui ouvre un petit panneau avec les autres ; placer les pages importantes en premier. Si la page affichée est dans ce panneau, « Plus » est mis en évidence. Le contenu de la page s'efface pendant que le panneau est ouvert ; Échap, « Plus » ou un clic à côté le ferment.
-- Sur mobile, ou si la barre est trop étroite, le tiroir montre toutes les pages.
+- **Chaque lien du menu a une icône** (`data-icon`, obligatoire), choisie dans le jeu figé du kit : `accueil`, `services`, `tarifs`, `galerie`, `articles`, `faq`, `apropos`, `contact`, `equipe`, `boutique`, `agenda`, `lieu`, `telephone`, `compte`, `recherche`, `favoris`, `avis`, `projets`, `documents`, `statistiques`, `messages`, `reglages`. Prendre la plus proche du sens de la page (Ateliers → `services` ou `agenda`, Blog → `articles`) ; deux liens peuvent avoir la même icône. Le vérificateur refuse un lien sans icône ou une icône inconnue. On n'ajoute ni ne dessine d'icône.
+- **Sur mobile (moins de 860 px), les pages sont en onglets en bas** (ajoutés par le moteur à partir des liens de la barre) : une capsule de verre qui ne montre que les icônes (le nom reste lu par les lecteurs d'écran), l'onglet de la page affichée en couleur d'accent. Jusqu'à 6 pages, toutes sont dans la capsule. À partir de 7, la capsule montre les **5 premières** et un **bouton rond « ⋯ »** à côté ouvre une feuille de tuiles (icône + nom) avec les autres ; il se change en croix, est coloré si la page affichée est dans la feuille, et se ferme avec la croix, Échap, une tuile ou un clic à côté. Le contenu s'efface pendant que la feuille est ouverte. L'action principale reste dans la barre du haut (en plus petit), qui ne garde que logo, nom et action.
+- Sur ordinateur, si la barre est trop étroite pour ses liens, le tiroir (bouton menu) montre toutes les pages.
 - Un site peut avoir plus de pages que le menu : les autres sont reliées depuis le pied de page ou le contenu (articles, mentions légales).
 
 ## Page libre
@@ -110,12 +113,13 @@ Le point de rupture est **860 px**. Les deux écrans sont réglés par le kit : 
 
 | | Ordinateur (860 px et plus) | Mobile et petite tablette (moins de 860 px) |
 |---|---|---|
-| Menu | barre complète, « Plus » au-delà de 6 pages (tiroir seulement si les liens ne tiennent pas) | logo + nom + bouton menu, liens et action dans le tiroir |
+| Menu | barre complète, « Plus » au-delà de 6 pages (tiroir seulement si les liens ne tiennent pas) | en haut logo + nom + action ; en bas onglets à icônes, « ⋯ » au-delà de 6 pages |
 | Nom long | affiché en entier | raccourci par des points de suspension |
 | Accueil, image + texte, liste + détail, formulaire + coordonnées, article | côte à côte | l'un sous l'autre |
 | Page de texte, connexion | colonne centrée (780 px / 540 px max) | pleine largeur |
 | Cartes et indicateurs | autant de colonnes que la largeur le permet (260 px et 220 px minimum) | idem, le plus souvent une colonne sur téléphone |
 | Haut de la zone de contenu | coupe sous la barre, jamais derrière | fondu courbe sous la barre, sans coupure nette |
+| Bas de la zone de contenu | bas de l'écran | fondu au-dessus des onglets, jamais derrière |
 | Lumière du liseré | suit le curseur | suit le défilement |
 | Survol | surfaces qui gonflent, bouton principal qui se soulève | pas de survol, écrasement au toucher |
 | Résolution du verre | jusqu'à 2 × | jusqu'à 1,5 × (batterie) |
@@ -130,7 +134,7 @@ Un écran tactile large (860 px et plus) a la disposition « ordinateur » avec 
 - Marges qui respectent les zones sûres (`env(safe-area-inset-*)`, `viewport-fit=cover`).
 
 ## Ce que le kit impose (identique partout)
-- **Menus** : barre de verre en haut, flottante (logo + nom à gauche, liens au centre, action principale à droite). Sous 860 px de large, ou plus large si les liens ne tiennent pas dans la barre, les liens et l'action passent dans un **tiroir** ouvert par le bouton menu (deux traits qui deviennent une croix). Le tiroir est rempli automatiquement à partir des liens de la barre : on ne les écrit qu'une fois. Échap ferme le tiroir, le focus y entre à l'ouverture et revient au bouton à la fermeture, le contenu derrière devient inerte.
+- **Menus** : barre de verre en haut, flottante (logo + nom à gauche, liens au centre, action principale à droite). Sous 860 px de large, les liens passent dans des **onglets à icônes en bas** (capsule de verre + bouton rond « ⋯ » au-delà de 6 pages, voir « Menu et pages ») et l'action reste en haut. Sur ordinateur, si les liens ne tiennent pas dans la barre, les liens et l'action passent dans un **tiroir** ouvert par le bouton menu (deux traits qui deviennent une croix). Le tiroir est rempli automatiquement à partir des liens de la barre : on ne les écrit qu'une fois. Échap ferme le tiroir, le focus y entre à l'ouverture et revient au bouton à la fermeture, le contenu derrière devient inerte.
 - **Gabarit Vitrine** : barre → bloc d'accueil (panneau de verre avec étiquette, grand titre, chapeau, deux boutons + image) → section de cartes → section image + texte avec liste d'avantages → bloc d'appel à l'action → pied de page.
 - **Gabarit Application** : barre → en-tête (étiquette, titre, deux boutons) → indicateurs → liste avec recherche + panneau de détail (côte à côte sur grand écran, l'un sous l'autre sous 860 px) → pied de page. Cliquer une ligne la sélectionne (une seule à la fois). La liste et le détail sont une maquette : la recherche ne filtre pas et le détail ne change pas au clic ; relier de vraies données demande du code hors kit (le dire).
 - **Gabarit Texte** : barre → en-tête (étiquette, titre, date de mise à jour) → panneau de texte (intertitres et paragraphes répétables) → pied de page.
@@ -149,8 +153,8 @@ Un écran tactile large (860 px et plus) a la disposition « ordinateur » avec 
 ## Moteur Liquid Glass (dans `liquid-glass.js`, rien à écrire)
 - Un canvas WebGL plein écran dessine le fond et toutes les surfaces `.lg-glass` en une passe. WebGL 1 existe sur Chrome, Edge, Safari (macOS, iOS), Firefox et Android : vraie réfraction partout.
 - Par surface : **réfraction convexe** dans le biseau (effet loupe, bords courbés), **aberration chromatique** sur les zones de forte courbure, **liseré** fin et asymétrique qui suit la lumière (curseur sur ordinateur, défilement sur tactile), **ombre portée** douce.
-- Réglages figés par type de surface (barre, tiroir, panneaux, cartes, indicateurs, bouton de verre) dans `PRESETS` ; leurs rayons sont égaux aux `border-radius` du CSS.
-- Seules les surfaces visibles à l'écran comptent (au moins 13 en même temps sur la plupart des appareils) ; la barre et le tiroir passent toujours au-dessus.
+- Réglages figés par type de surface (barre, tiroir, onglets du bas et leur feuille, panneaux, cartes, indicateurs, bouton de verre) dans `PRESETS` ; leurs rayons sont égaux aux `border-radius` du CSS.
+- Seules les surfaces visibles à l'écran comptent (au moins 13 en même temps sur la plupart des appareils) ; la barre, les onglets, le tiroir et la feuille des onglets passent toujours au-dessus.
 - Repli translucide (sans réfraction) seulement si WebGL est absent ou perdu, ou pour les surfaces en trop au-delà de la limite ; retour automatique. Dans ce repli, le flou CSS n'apparaît que si la lisibilité l'exige.
 - Interdit : `backdrop-filter: blur()` seul, `backdrop-filter: url()`, faux verre en `rgba` + bordure, `ease`/`ease-in-out` sur les transformations.
 
@@ -163,7 +167,7 @@ Alors le centre de la surface montre le fond très flou (~30 px, force 1) sous u
 L'analyse lit le texte HTML et les champs remplis, pas le texte contenu dans une image : ne jamais mettre d'information écrite dans une image.
 
 ## Durées des animations (règle figée)
-- **Animation régulière** (vue souvent : survol, clic, rebond des surfaces, tiroir, bouton menu, fondu des textes d'état, apparition d'un chiffre, flou de lisibilité) : **0,5 s au plus**.
+- **Animation régulière** (vue souvent : survol, clic, rebond des surfaces, tiroir, bouton menu, feuille et bouton « ⋯ » des onglets, fondu des textes d'état, apparition d'un chiffre, flou de lisibilité) : **0,5 s au plus**.
 - **Animation occasionnelle** (vue rarement : la séquence du code à 4 chiffres, du 4e chiffre jusqu'à la fin de la coche, de l'anneau et des particules ; « Rejouer » ; code refusé) : **3 s au plus en tout**. Aujourd'hui 2,3 à 2,7 s pour un code accepté. L'attente de la réponse du serveur n'est pas comptée.
 - La fin d'un ressort est l'instant où il reste moins de 0,1 % de la course. Les raideurs du moteur et `--lg-spring` (≈ 0,45 s) sont réglées pour respecter la règle : ne jamais allonger une animation.
 - Hors règle : le curseur qui clignote dans la case active (indicateur continu) et l'animation du fond (désactivée dans les gabarits).
@@ -179,7 +183,7 @@ Assurée par le kit : grilles et flex avec `gap`, conteneurs `data-no-overlap`, 
 - Placer les fichiers dans `images/` et changer seulement `src`. Une image n'est jamais derrière une surface de verre.
 
 ## Accessibilité (déjà dans le kit)
-Lien « Aller au contenu », repères (`header`, `nav`, `main`, `footer`), focus visible, tiroir accessible au clavier, lignes sélectionnables annoncées (`aria-pressed`), contrastes vérifiés dans les deux thèmes. À la charge du contenu : des `alt` qui décrivent vraiment les images, des libellés de liens explicites.
+Lien « Aller au contenu », repères (`header`, `nav`, `main`, `footer`), focus visible, tiroir et feuille des onglets accessibles au clavier, onglets à icônes nommés pour les lecteurs d'écran, lignes sélectionnables annoncées (`aria-pressed`), contrastes vérifiés dans les deux thèmes. À la charge du contenu : des `alt` qui décrivent vraiment les images, des libellés de liens explicites.
 
 ## Livraison
 Un dossier : `index.html` (et autres pages éventuelles), `liquid-glass.css`, `liquid-glass.js`, `liquid-glass-fonts.css`, `images/`. Le site s'ouvre directement dans un navigateur, sans serveur, installation ni connexion.
@@ -194,7 +198,9 @@ Partout (chaque page) : `verifier.py` conforme, aucune erreur console, `LiquidGl
 - le contenu défile sous la barre sans passer derrière.
 
 **Mobile** (320, 390 et 768 px) :
-- bouton menu visible ; le tiroir s'ouvre, montre tous les liens et l'action, se ferme avec le bouton, un lien ou Échap ;
+- onglets à icônes en bas, l'onglet de la page affichée en couleur ; action principale visible en haut, pas de bouton menu ;
+- plus de 6 pages : 5 onglets et le bouton rond « ⋯ » ; la feuille montre les autres pages en tuiles et se ferme avec la croix, une tuile, Échap ou un clic à côté ;
+- une page défilée jusqu'en bas : les éléments s'effacent au-dessus des onglets, rien ne passe derrière ;
 - une page défilée : les éléments s'effacent en suivant la courbure de la barre, sans bord net ;
 - au repos, 28 px entre la barre et le premier bloc (sauf page Connexion : la carte est centrée verticalement, l'écart est plus grand sur un écran haut) ; aucun défilement horizontal.
 

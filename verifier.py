@@ -4,6 +4,7 @@
 Seuls peuvent changer : les textes (dans les limites de longueur de LIMITS), les attributs de contenu
 (src, alt, href, action…) et le nombre de répétitions des éléments data-repeat. Tout le reste (balises, classes, ordre, styles, scripts)
 doit être identique au gabarit. Seul le gabarit « libre » laisse choisir ses blocs, leur ordre et leur nombre.
+Chaque lien du menu porte data-icon, une icône du jeu ICONS de liquid-glass.js (onglets du bas sur mobile).
 Les pages d'un même dossier doivent avoir la même barre (donc le même menu) et le même pied de page. liquid-glass.css, liquid-glass.js et liquid-glass-fonts.css doivent être des copies exactes.
 
 Usage :  python3 verifier.py site/index.html [autre.html …]
@@ -23,7 +24,7 @@ from urllib.parse import unquote, urljoin, urlsplit
 SKILL = pathlib.Path(__file__).resolve().parent
 FREE = {'src', 'srcset', 'sizes', 'alt', 'href', 'aria-label', 'title', 'placeholder', 'content',
         'datetime', 'aria-current', 'aria-pressed', 'width', 'height', 'lang', 'action',
-        'data-open-label', 'data-close-label', 'data-nav-label', 'data-more-label'}
+        'data-open-label', 'data-close-label', 'data-nav-label', 'data-more-label', 'data-icon'}
 VOID = {'area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'source', 'track', 'wbr'}
 RAW = {'style', 'script'}
 FROZEN = ('liquid-glass.css', 'liquid-glass.js', 'liquid-glass-fonts.css')
@@ -38,6 +39,16 @@ LIMITS = {
     'lg-footer__brand': 32, 'lg-footer__legal': 120, 'lg-field__label': 32,
 }
 MENU_MAX = 10  # pages dans le menu ; au-delà de 6, la barre en montre 5 et un bouton « Plus »
+
+
+def icons():
+    """Noms des icônes de menu, lus dans le jeu ICONS de liquid-glass.js (une seule source)."""
+    js = (SKILL / 'liquid-glass.js').read_text(encoding='utf-8')
+    block = js[js.index('const ICONS = {'):]
+    return set(re.findall(r'^\s{4}(\w+):', block[:block.index('\n  };')], re.M))
+
+
+ICONS = icons()
 TEMPLATES = ('vitrine', 'application', 'texte', 'contact', 'connexion', 'galerie', 'articles', 'tarifs', 'faq', 'libre')
 INLINE = {'a', 'strong', 'em', 'br'}  # libres dans un p.lg-prose, sans class ni style
 
@@ -208,6 +219,12 @@ def check(page):
     if links > MENU_MAX:
         errors.append(f'{page}: {links} liens dans le menu (maximum {MENU_MAX})')
     for n in walk(tree.root):
+        if n.tag == 'a' and 'lg-nav__link' in n.full.get('class', '').split():
+            name = n.full.get('data-icon', '').strip()
+            if name not in ICONS:
+                errors.append(f'{page}: lien de menu « {" ".join(n.text.split())} » sans icône connue '
+                              f'(data-icon="{name}") ; icônes possibles : {", ".join(sorted(ICONS))}')
+    for n in walk(tree.root):
         src = n.full.get('src', '').strip()
         url = urlsplit(src)
         if n.tag == 'img' and not url.scheme and not url.netloc and not (page.parent / unquote(url.path)).is_file():
@@ -248,7 +265,7 @@ def self_test():
                 (f'{name} titre trop long', src.replace('<span class="lg-brand__name">', '<span class="lg-brand__name">' + 'x' * 30, 1), False),
             ]
         v = (SKILL / 'gabarits' / 'vitrine.html').read_text(encoding='utf-8')
-        li = '        <li data-repeat><a class="lg-nav__link" href="contact.html">Contact</a></li>\n'
+        li = '        <li data-repeat><a class="lg-nav__link" data-icon="contact" href="contact.html">Contact</a></li>\n'
         assert li in v  # sinon les cas de menu ne testent rien
         cases += [
             ('vitrine lien de menu en plus', v.replace(li, li + li.replace('Contact', 'Blog')), True),
@@ -256,6 +273,9 @@ def self_test():
             ('vitrine carte différente', v.replace('<h3 class="lg-h3">Deuxième point</h3>', '', 1), False),
             ('vitrine menu à 10 liens', v.replace(li, li * 7), True),
             ('vitrine menu à 11 liens', v.replace(li, li * 8), False),
+            ('vitrine autre icône de menu', v.replace(li, li.replace('"contact"', '"agenda"')), True),
+            ('vitrine icône de menu inconnue', v.replace(li, li.replace('"contact"', '"fusee"')), False),
+            ('vitrine lien de menu sans icône', v.replace(li, li.replace(' data-icon="contact"', '')), False),
             ('vitrine traduite (libellés du menu)', v.replace('Ouvrir le menu', 'Open menu').replace('Fermer le menu', 'Close menu').replace('lang="fr"', 'lang="en"'), True),
         ]
         t = (SKILL / 'gabarits' / 'texte.html').read_text(encoding='utf-8')
@@ -311,6 +331,7 @@ def self_test():
             ('site de 10 pages, gabarits tels quels', {}, True),
             ('site même ancre écrite depuis l\'accueil', {'index.html': site['index.html'].replace('href="index.html#services"', 'href="#services"')}, True),
             ('site autre page courante', {'contact.html': c.replace(' aria-current="page"', '')}, True),
+            ('site icône de menu différente', {'contact.html': c.replace('data-icon="apropos"', 'data-icon="equipe"')}, False),
             ('site libellé de menu différent', {'contact.html': c.replace('>Services</a>', '>Boutique</a>')}, False),
             ('site destination de menu différente', {'contact.html': c.replace('href="index.html#services"', 'href="faq.html"')}, False),
             ('site pied de page différent', {'contact.html': c.replace('>Confidentialité</a>', '>Vie privée</a>')}, False),
