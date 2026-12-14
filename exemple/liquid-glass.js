@@ -1,7 +1,7 @@
 /* Liquid Glass engine v3 — moteur WebGL : réfraction optique réelle partout (Chrome, Safari, Firefox,
    iOS, Android), aberration chromatique, liseré spéculaire réactif, ombre portée, ressorts,
    flou de lisibilité à la demande, thème clair/sombre automatique, garde anti-chevauchement,
-   menu à « Plus » au-delà de 6 pages, et montage automatique des gabarits « Vitrine »,
+   menu à « Plus » au-delà de 6 pages, onglets à icônes en bas sur mobile, et montage automatique des gabarits « Vitrine »,
    « Application », « Texte », « Contact », « Connexion », « Galerie », « Articles », « Tarifs »,
    « FAQ » et « Libre ». Aucune dépendance.
    FICHIER FIGÉ : à copier tel quel, ne jamais le modifier dans un site.
@@ -160,6 +160,7 @@ uniform vec4 uTint;      // teinte du verre (rvb), quantité
 uniform vec4 uVeil;      // voile de lisibilité (rvb), force du liseré
 uniform vec4 uClip;      // zone de défilement (x, y, w, h) qui découpe les surfaces défilantes
 uniform vec4 uCurve;     // mobile : barre (gauche, bas, droite, rayon) ; rayon 0 = pas de fondu
+uniform float uFoot;     // mobile : bas de la zone de défilement, au-dessus des onglets ; 0 = pas de fondu
 uniform vec4 uRect[N];   // x, y, w, h (px CSS, origine haut-gauche)
 uniform vec4 uShape[N];  // rayon, coupe haut-gauche, coupe bas-droite, biseau
 uniform vec4 uOpt[N];    // déplacement max, aberration, givre, opacité
@@ -181,11 +182,13 @@ vec3 bl(vec2 p){return texture2D(uBlur,clamp(p/uRes,0.,1.)).rgb;}
 vec3 soft(vec2 p){ // flou large (~30 px) : texture réduite 1/8 + 9 points
   vec2 a=vec2(10.,0.),b=vec2(0.,10.),c=vec2(7.),e=vec2(7.,-7.);
   return bl(p)*.2+(bl(p+a)+bl(p-a)+bl(p+b)+bl(p-b)+bl(p+c)+bl(p-c)+bl(p+e)+bl(p-e))*.1;}
+float overTabs(vec2 p){ // même fondu que le masque CSS au-dessus des onglets
+  return uFoot>0.?smoothstep(0.,${FADE}.,uFoot-p.y):1.;}
 float underBar(vec2 p){ // même fondu que le masque CSS : suit le contour bas de la barre
-  float R=uCurve.w;if(R<=0.)return 1.;
+  float R=uCurve.w;if(R<=0.)return overTabs(p);
   float x=clamp(p.x,uCurve.x,uCurve.z);            // dans les marges : même profil qu'au bord de la barre
   vec2 q=vec2(x-clamp(x,uCurve.x+R,uCurve.z-R),p.y-(uCurve.y-R));
-  return smoothstep(R,R+${FADE}.,length(q));}
+  return smoothstep(R,R+${FADE}.,length(q))*overTabs(p);}
 void main(){
   vec2 p=vec2(gl_FragCoord.x,uRes.y*uDpr-gl_FragCoord.y)/uDpr;
   bool outClip=p.x<uClip.x||p.y<uClip.y||p.x>uClip.x+uClip.z||p.y>uClip.y+uClip.w;
@@ -257,7 +260,7 @@ void main(){
         [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
     }
     U = {};
-    for (const n of ['uBg', 'uBlur', 'uRes', 'uDpr', 'uCount', 'uLight', 'uTint', 'uVeil', 'uClip', 'uCurve', 'uRect', 'uShape', 'uOpt', 'uRead'])
+    for (const n of ['uBg', 'uBlur', 'uRes', 'uDpr', 'uCount', 'uLight', 'uTint', 'uVeil', 'uClip', 'uCurve', 'uFoot', 'uRect', 'uShape', 'uOpt', 'uRead'])
       U[n] = gl.getUniformLocation(pr, n);
     gl.uniform1i(U.uBg, 0); gl.uniform1i(U.uBlur, 1);
     W = H = 0; bgDirty = true; sig = ''; wake();
@@ -501,7 +504,8 @@ void main(){
     const bar = scroller && NARROW.matches && document.querySelector('.lg-topbar');
     const b = bar ? bar.getBoundingClientRect() : null;
     const curve = b ? [b.left, b.bottom, b.right, parseFloat(getComputedStyle(bar).borderBottomLeftRadius) || 0] : [0, 0, 0, 0];
-    const s = `${curve},${W},${H},${DPR},${light.x | 0},${light.y | 0},${clip.top | 0},${R},${S},${O},${L},${theme.page}`;
+    const foot = scroller && NARROW.matches && document.documentElement.classList.contains('lg-has-tabbar') ? clip.bottom : 0;
+    const s = `${curve},${foot | 0},${W},${H},${DPR},${light.x | 0},${light.y | 0},${clip.top | 0},${R},${S},${O},${L},${theme.page}`;
     if (s === sig) return; // rien n'a bougé : pas de redessin
     sig = s; wake();
     gl.uniform2f(U.uRes, W, H); gl.uniform1f(U.uDpr, DPR); gl.uniform1i(U.uCount, n);
@@ -509,7 +513,7 @@ void main(){
     gl.uniform4f(U.uTint, theme.tint[0] / 255, theme.tint[1] / 255, theme.tint[2] / 255, theme.tintAmt);
     gl.uniform4f(U.uVeil, theme.veil[0] / 255, theme.veil[1] / 255, theme.veil[2] / 255, theme.rim);
     gl.uniform4f(U.uClip, clip.left, clip.top, clip.width, clip.height);
-    gl.uniform4fv(U.uCurve, curve);
+    gl.uniform4fv(U.uCurve, curve); gl.uniform1f(U.uFoot, foot);
     gl.uniform4fv(U.uRect, R); gl.uniform4fv(U.uShape, S); gl.uniform4fv(U.uOpt, O); gl.uniform4fv(U.uRead, L);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
@@ -563,6 +567,9 @@ void main(){
     ['lg-app__head', { radius: 24, bezel: 20, scale: 28, stretch: 0 }],
     ['lg-footer', { radius: 24, bezel: 20, scale: 28, stretch: 0 }],
     ['lg-stat', { radius: 24, bezel: 22, scale: 32, stretch: 0.03 }],
+    ['lg-tabbar__tabs', { radius: 999, bezel: 14, scale: 20, stretch: 0, layer: 10 }],
+    ['lg-tabbar__more', { radius: 999, bezel: 14, scale: 20, stretch: 0.08, layer: 10 }],
+    ['lg-tabbar__sheet', { radius: 28, bezel: 24, scale: 34, stretch: 0, layer: 20 }],
     ['lg-btn--glass', { radius: 999, bezel: 10, scale: 14, stretch: 0.08, layer: 1 }],
     ['lg-otp__cell', { radius: 16, bezel: 10, scale: 14, stretch: 0, layer: 1 }],
   ];
@@ -603,6 +610,7 @@ void main(){
     const bar = btn.closest('.lg-topbar'), root = document.documentElement;
     const fit = () => {
       root.classList.remove('lg-compact');
+      if (NARROW.matches) { if (isOpen()) set(false); return; } // mobile : onglets en bas, pas de tiroir
       const compact = bar.scrollWidth > bar.clientWidth + 1;
       root.classList.toggle('lg-compact', compact);
       if (!compact && isOpen() && matchMedia('(min-width: 860px)').matches) set(false);
@@ -615,6 +623,93 @@ void main(){
     if (more) addEventListener('click', e => { if (isOpen() && !box.contains(e.target) && !bar.contains(e.target)) set(false); });
     box.addEventListener('click', e => { if (e.target.closest('a')) set(false); });
     matchMedia('(min-width: 860px)').addEventListener('change', fit);
+  }
+
+  /* ---------- Onglets du bas (mobile) ----------
+     Construits à partir des liens de la barre : chaque lien porte data-icon, une icône du jeu ICONS.
+     Jusqu'à 6 pages, toutes en onglets ; au-delà, 5 onglets et un bouton rond « ⋯ » qui ouvre une
+     feuille de tuiles (icône + nom) avec les autres pages. */
+  const ICONS = {
+    accueil: '<path d="M4 11l8-7 8 7v9H4z"/><path d="M10 20v-6h4v6"/>',
+    services: '<rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/>',
+    tarifs: '<path d="M4 12V5h7l9 9-7 7z"/><circle cx="8.5" cy="8.5" r="1.3"/>',
+    galerie: '<rect x="3.5" y="5" width="17" height="14" rx="3"/><path d="M4 17l5-5 4 4 3-3 4 4"/>',
+    articles: '<path d="M6 4h9l4 4v12H6z"/><path d="M9 12h7M9 16h5"/>',
+    faq: '<circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.5a2.5 2.5 0 114 2c-1 .6-1.6 1.1-1.6 2.3"/><path d="M12 17h.01"/>',
+    apropos: '<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5"/><path d="M12 7.5h.01"/>',
+    contact: '<rect x="3.5" y="5.5" width="17" height="13" rx="3"/><path d="M4 7l8 6 8-6"/>',
+    equipe: '<circle cx="9" cy="8.5" r="3"/><path d="M3.5 19c.7-3.3 2.9-5 5.5-5s4.8 1.7 5.5 5"/><circle cx="16.5" cy="9" r="2.5"/><path d="M16.5 14c2 0 3.6 1.3 4 4"/>',
+    boutique: '<path d="M5 8h14l-1 12H6z"/><path d="M9 8V6.5a3 3 0 016 0V8"/>',
+    agenda: '<rect x="4" y="5.5" width="16" height="14.5" rx="3"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/>',
+    lieu: '<path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0113 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/>',
+    telephone: '<path d="M6.5 4h3l1.5 4-2 1.5a11 11 0 005.5 5.5l1.5-2 4 1.5v3a2 2 0 01-2 2A15 15 0 014.5 6a2 2 0 012-2z"/>',
+    compte: '<circle cx="12" cy="8.5" r="3.5"/><path d="M5 20c1-4 4-6 7-6s6 2 7 6"/>',
+    recherche: '<circle cx="11" cy="11" r="6"/><path d="M15.5 15.5L20 20"/>',
+    favoris: '<path d="M12 19.5s-7.5-4.6-7.5-10A4 4 0 0112 7a4 4 0 017.5 2.5c0 5.4-7.5 10-7.5 10z"/>',
+    avis: '<path d="M12 4l2.4 5 5.4.6-4 3.7 1.1 5.3L12 16l-4.9 2.6 1.1-5.3-4-3.7 5.4-.6z"/>',
+    projets: '<path d="M3.5 7.5a2 2 0 012-2h4l2 2.5h7a2 2 0 012 2v8a2 2 0 01-2 2h-13a2 2 0 01-2-2z"/>',
+    documents: '<path d="M8 3.5h6l4 4v11a2 2 0 01-2 2H8a2 2 0 01-2-2v-13a2 2 0 012-2z"/><path d="M14 3.5V8h4"/>',
+    statistiques: '<path d="M5 20V12M10 20V6M15 20v-9M20 20V4"/>',
+    messages: '<path d="M4.5 6.5a2 2 0 012-2h11a2 2 0 012 2v8a2 2 0 01-2 2H10l-4.5 3.5v-3.5h0a2 2 0 01-1-1.7z"/>',
+    reglages: '<circle cx="12" cy="12" r="3"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M5.6 18.4l1.8-1.8M16.6 7.4l1.8-1.8"/>',
+  };
+  const icon = name => {
+    if (!ICONS[name]) console.warn(`[LiquidGlass] icône de menu inconnue « ${name} »`);
+    return `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">${ICONS[name] || '<circle cx="12" cy="12" r="3"/>'}</svg>`;
+  };
+
+  function mountTabbar() {
+    const list = document.querySelector('.lg-nav__list'), btn = document.querySelector('.lg-menu-btn');
+    const main = document.querySelector('.lg-main');
+    if (!list || !main) return;
+    const links = [...list.querySelectorAll('.lg-nav__link')];
+    if (!links.length) return;
+    const root = document.documentElement, label = btn?.dataset || {};
+    const nav = document.createElement('nav');
+    nav.className = 'lg-tabbar'; nav.setAttribute('aria-label', label.navLabel || 'Menu');
+    const make = (a, cls, withName) => {
+      const c = document.createElement('a');
+      c.className = cls; c.href = a.getAttribute('href');
+      if (a.hasAttribute('aria-current')) c.setAttribute('aria-current', a.getAttribute('aria-current'));
+      c.innerHTML = icon(a.dataset.icon);
+      const t = document.createElement('span'); t.textContent = a.textContent.trim();
+      t.className = withName ? 'lg-tabbar__name' : 'lg-sr-only'; c.append(t);
+      const li = document.createElement('li'); li.append(c); return li;
+    };
+    const shownLinks = links.length > 6 ? links.slice(0, 5) : links, rest = links.slice(shownLinks.length);
+    const tabs = document.createElement('ul'); tabs.className = 'lg-tabbar__tabs lg-glass';
+    for (const a of shownLinks) tabs.append(make(a, 'lg-tabbar__tab', false));
+    nav.append(tabs);
+    let more = null, sheet = null;
+    if (rest.length) {
+      more = document.createElement('button'); more.type = 'button'; more.className = 'lg-tabbar__more lg-glass';
+      more.innerHTML = '<span></span><span></span><span></span>';
+      more.setAttribute('aria-expanded', false); more.setAttribute('aria-controls', 'lg-tabsheet');
+      if (rest.some(a => a.hasAttribute('aria-current'))) more.setAttribute('aria-current', 'true');
+      sheet = document.createElement('div'); sheet.className = 'lg-tabbar__sheet lg-glass'; sheet.id = 'lg-tabsheet';
+      sheet.setAttribute('data-overlap-ok', '');
+      const grid = document.createElement('ul'); grid.className = 'lg-tabbar__grid';
+      for (const a of rest) grid.append(make(a, 'lg-tabbar__tile', true));
+      sheet.append(grid); sheet.inert = true;
+      nav.append(sheet, more);
+    }
+    main.after(nav);
+    root.classList.add('lg-has-tabbar');
+    if (!more) return;
+    const isOpen = () => more.getAttribute('aria-expanded') === 'true';
+    const set = open => {
+      more.setAttribute('aria-expanded', open);
+      more.setAttribute('aria-label', open ? label.closeLabel || 'Fermer le menu' : label.moreLabel || 'Plus');
+      root.classList.toggle('lg-sheet-open', open);
+      sheet.inert = !open; main.inert = open; wake();
+      if (open) sheet.querySelector('a')?.focus({ preventScroll: true });
+    };
+    set(false);
+    more.addEventListener('click', () => set(!isOpen()));
+    addEventListener('keydown', e => { if (e.key === 'Escape' && isOpen()) { set(false); more.focus(); } });
+    addEventListener('click', e => { if (isOpen() && !sheet.contains(e.target) && !more.contains(e.target)) set(false); });
+    sheet.addEventListener('click', e => { if (e.target.closest('a')) set(false); });
+    NARROW.addEventListener('change', () => { if (!NARROW.matches && isOpen()) set(false); });
   }
 
   function mountRows() { // une seule ligne sélectionnée à la fois dans une liste d'application
@@ -748,6 +843,7 @@ void main(){
   function mount() {
     init();
     scroller = document.querySelector('[data-lg-scroll]');
+    mountTabbar();
     for (const el of document.querySelectorAll('.lg-glass')) {
       const pr = PRESETS.find(([c]) => el.classList.contains(c));
       if (pr) attach(el, pr[1]); else console.warn('[LiquidGlass] surface .lg-glass sans réglage de gabarit', el);
