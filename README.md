@@ -6,7 +6,7 @@ Un skill pour Claude Code qui crée des sites au rendu « Liquid Glass » à par
 - Jusqu'à 10 pages dans le menu, chacune avec une icône obligatoire choisie parmi 22 ; au-delà de 6, la barre en montre 5 et un bouton « Plus »
 - Même barre et même pied de page sur toutes les pages d'un site, contrôlés par le vérificateur
 - Réfraction en WebGL, repli translucide si WebGL est indisponible
-- Thème clair et sombre automatique, barre en haut ; sur mobile, onglets à icônes en bas et bouton « ⋯ » au-delà de 6 pages
+- Thème clair et sombre automatique, barre en haut ; sur mobile, onglets à icônes en bas et bouton « ⋮ » au-delà de 6 pages
 - Fond plein écran dessiné par le moteur : un ciel en thème clair, une ville fictive la nuit en thème sombre
 - Polices intégrées : les sites s'ouvrent sans serveur ni connexion
 

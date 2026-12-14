@@ -627,7 +627,7 @@ void main(){
 
   /* ---------- Onglets du bas (mobile) ----------
      Construits à partir des liens de la barre : chaque lien porte data-icon, une icône du jeu ICONS.
-     Jusqu'à 6 pages, toutes en onglets ; au-delà, 5 onglets et un bouton rond « ⋯ » qui ouvre une
+     Jusqu'à 6 pages, toutes en onglets ; au-delà, 5 onglets et un bouton rond « ⋮ » qui ouvre une
      feuille de tuiles (icône + nom) avec les autres pages. */
   const ICONS = {
     accueil: '<path d="M4 11l8-7 8 7v9H4z"/><path d="M10 20v-6h4v6"/>',

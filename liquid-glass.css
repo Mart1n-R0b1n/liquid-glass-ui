@@ -220,7 +220,8 @@ button, input { font: inherit; color: inherit; }
 /* ---------- Onglets du bas (mobile) ----------
    Construits par liquid-glass.js à partir des liens de la barre (icône data-icon de chaque lien).
    Sous 860 px, ils remplacent le bouton menu et le tiroir ; l'action principale reste dans la barre du haut.
-   Jusqu'à 6 pages : toutes en onglets. Au-delà : 5 onglets et un bouton rond « ⋯ » qui ouvre une feuille. */
+   Jusqu'à 6 pages : toutes en onglets. Au-delà : 5 onglets et un bouton rond « ⋮ » (trois points verticaux) qui ouvre une feuille.
+   Feuille ouverte : seul ce bouton est mis en évidence, aucun onglet ni aucune tuile. */
 .lg-tabbar { display: none; }
 @media (max-width: 859px) {
   .lg-has-tabbar body { grid-template-rows: auto minmax(0, 1fr) auto; }
@@ -264,12 +265,10 @@ button, input { font: inherit; color: inherit; }
   transition: width var(--lg-dur) var(--lg-ease), height var(--lg-dur) var(--lg-ease), translate var(--lg-dur) var(--lg-ease),
     rotate var(--lg-dur) var(--lg-ease), opacity var(--lg-dur) var(--lg-ease);
 }
-.lg-tabbar__more span:first-child { translate: -8px 0; }
-.lg-tabbar__more span:last-child { translate: 8px 0; }
-.lg-tabbar__more[aria-expanded="true"] span { width: 20px; height: 2px; translate: 0; }
-.lg-tabbar__more[aria-expanded="true"] span:first-child { rotate: 45deg; }
-.lg-tabbar__more[aria-expanded="true"] span:last-child { rotate: -45deg; }
-.lg-tabbar__more[aria-expanded="true"] span:nth-child(2) { opacity: 0; }
+.lg-tabbar__more span:first-child { translate: 0 -8px; }
+.lg-tabbar__more span:last-child { translate: 0 8px; }
+.lg-tabbar__more { transition: background-color var(--lg-dur) var(--lg-ease), color var(--lg-dur) var(--lg-ease); }
+.lg-tabbar__more[aria-expanded="true"] { background: var(--lg-accent-soft); color: var(--lg-accent); }
 .lg-tabbar__sheet {
   position: absolute; left: 0; right: 0; bottom: calc(100% + 12px); padding: 10px; border-radius: 28px;
   opacity: 0; visibility: hidden; translate: 0 10px;
@@ -282,6 +281,8 @@ button, input { font: inherit; color: inherit; }
   font: 600 13px/1.25 var(--lg-font); overflow-wrap: anywhere;
 }
 .lg-tabbar__tile[aria-current] { background: var(--lg-chip-strong); box-shadow: inset 0 0 0 1.5px var(--lg-accent); color: var(--lg-accent); }
+.lg-sheet-open .lg-tabbar__tab[aria-current] { background: none; color: var(--lg-ink-2); }
+.lg-sheet-open .lg-tabbar__tile[aria-current] { background: var(--lg-chip); box-shadow: none; color: var(--lg-ink); }
 .lg-sheet-open .lg-tabbar__sheet { opacity: 1; visibility: visible; translate: 0; transition-delay: 0s; }
 .lg-sheet-open .lg-main { opacity: 0; visibility: hidden; transition: opacity var(--lg-dur) var(--lg-ease), visibility 0s linear var(--lg-dur); }
 
