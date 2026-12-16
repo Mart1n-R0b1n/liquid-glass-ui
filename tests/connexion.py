@@ -28,7 +28,7 @@ with sync_playwright() as pw:
     field = page.locator('[name=code]')
     for status, state in [(401, 'error'), (429, 'limited'), (503, 'unavailable'),
                           (0, 'unavailable'), (200, 'done')]:
-        field.fill('1234')
+        field.fill('123456')
         page.locator(f'.lg-status .lg-on[data-state="{state}"]').wait_for()
         if state != 'done':
             page.wait_for_function("!document.querySelector('[name=code]').readOnly")

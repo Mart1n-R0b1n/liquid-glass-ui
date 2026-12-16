@@ -154,6 +154,8 @@ Chorégraphie figée, entièrement dans le moteur :
 4. Réponse 400, 401, 403 ou 422 — code refusé avec secousse. Réponse 429 — attendre avant de réessayer. Autre échec, réseau coupé ou délai de 15 s dépassé — vérification indisponible. Dans chaque cas, les cases reviennent en ligne, le champ se vide et reprend le focus. Confirmer cette convention avec le service utilisé.
 - `action="#"` (gabarit tel quel) : **démonstration**, tout code est accepté, la mention « Mode démo » et le bouton « Rejouer » (séquence inversée en douceur) sont visibles. Avec une vraie adresse dans `action`, le code est envoyé au serveur, le résultat dépend de sa réponse (2xx = accepté), et la mention démo et « Rejouer » disparaissent.
 - La vérification réelle d'un code se fait toujours côté serveur, jamais dans la page.
+- **Code à 6 chiffres** (codes mail ou d'application d'authentification) : passer à 6 les cases `.lg-otp__cell` **et** les barres `.lg-otp__bar` (`data-repeat`), `maxlength="6"`, `pattern="[0-9]{6}"`, et le texte « Saisissez les 6 chiffres reçus. ». Seules 4 ou 6 cases sont prévues. Au 6e chiffre, les cases glissent en grille 2 × 3 et 6 barres se dessinent autour (haut gauche→droite, droite, bas droite→gauche, gauche), même coche et même secousse ; budget inchangé (moins de 3 s).
+- **Vérification par la page** (application qui appelle sa propre API) : la page pose `racine.lgVerify = async code => true | false` (ou `'limited'` / `'unavailable'` ; une exception vaut `'unavailable'`) sur l'élément `.lg-otp` ; le moteur l'appelle au lieu d'envoyer le formulaire. À la fin de la coche, l'élément émet l'événement `lg-otp-done` ; `racine.lgReset()` remet l'écran à zéro sans animation (nouvelle étape).
 
 ## Les deux écrans
 Le point de rupture est **860 px**. Les deux écrans sont réglés par le kit : rien à adapter à la main.
@@ -216,10 +218,19 @@ Alors le centre de la surface montre le fond très flou (~30 px, force 1) sous u
 L'analyse lit le texte HTML et les champs remplis, pas le texte contenu dans une image : ne jamais mettre d'information écrite dans une image.
 
 ## Durées des animations (règle figée)
-- **Animation régulière** (vue souvent : survol, clic, rebond des surfaces, tiroir, bouton menu, feuille et bouton « ⋯ » des onglets, fondu des textes d'état, apparition d'un chiffre, flou de lisibilité) : **0,5 s au plus**.
+- **Animation régulière** (vue souvent : survol, clic, écrasement et onde au toucher, secousse d'un refus, rebond des surfaces, tiroir, bouton menu, feuille et bouton « ⋯ » des onglets, fondu des textes d'état, apparition d'un chiffre, flou de lisibilité) : **0,5 s au plus**.
 - **Animation occasionnelle** (vue rarement : la séquence du code à 4 chiffres, du 4e chiffre jusqu'à la fin de la coche, de l'anneau et des particules ; « Rejouer » ; code refusé) : **3 s au plus en tout**. Aujourd'hui 2,3 à 2,7 s pour un code accepté. L'attente de la réponse du serveur n'est pas comptée.
 - La fin d'un ressort est l'instant où il reste moins de 0,1 % de la course. Les raideurs du moteur et `--lg-spring` (≈ 0,45 s) sont réglées pour respecter la règle : ne jamais allonger une animation.
-- Hors règle : le curseur qui clignote dans la case active (indicateur continu) et l'animation du fond (désactivée dans les gabarits).
+- Hors règle : les indicateurs continus (curseur qui clignote dans la case active, roue d'attente, lignes fantômes) et l'animation du fond (désactivée dans les gabarits).
+
+## Retour d'action (tout ce qui s'actionne)
+Chaque bouton, ligne de liste, lien du menu, onglet et tuile répond au toucher, sans rien écrire :
+- **écrasement en ressort** au toucher (`scale` 0,95, retour en ressort) ; les boutons de verre gardent leur gonflement du moteur ;
+- **onde** qui part du doigt ou du curseur (0,5 s), blanche sur un bouton principal ;
+- **attente** : pendant un envoi, la page met `aria-busy="true"` sur le bouton (et un texte d'attente, « Envoi… ») : une roue tourne à gauche du texte et le bouton ne réagit plus ; on retire l'attribut à la réponse ;
+- **chargement d'une liste** : des `li.lg-skeleton` (avec un `span` vide) dans la liste `.lg-rows` montrent des lignes fantômes qui pulsent, remplacées par les vraies lignes ;
+- **refus** : la classe `lg-shake` sur un panneau le fait trembler (0,4 s).
+`prefers-reduced-motion` coupe onde, secousse et pulsation.
 
 ## Physique organique
 Cartes, indicateurs, grands panneaux et boutons de verre gonflent au survol, s'écrasent au clic et rebondissent en ressort (propriété `scale`) ; barre, tiroir, en-têtes et pied de page ne bougent pas. Les transitions CSS du kit (tiroir, menu, survols) utilisent la courbe de ressort `--lg-spring` injectée par le moteur : aucune apparition brutale. `prefers-reduced-motion` coupe ressorts et transitions.

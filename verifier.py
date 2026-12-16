@@ -86,6 +86,11 @@ class Tree(HTMLParser):
         self.close()
 
     def handle_starttag(self, tag, attrs):
+        a = {k: v or '' for k, v in attrs}
+        # Code à 4 ou à 6 chiffres : seules variantes admises du champ de l'écran de connexion.
+        if 'lg-otp__input' in a.get('class', '').split() and a.get('maxlength') in ('4', '6') \
+                and a.get('pattern') == '[0-9]{%s}' % a['maxlength']:
+            attrs = [(k, '4' if k == 'maxlength' else '[0-9]{4}' if k == 'pattern' else v) for k, v in attrs]
         placed = set(classes_of(attrs)) & STYLED and STYLE_OK.fullmatch((dict(attrs).get('style') or '').strip())
         kept = tuple(sorted((k, v or '') for k, v in attrs if k not in FREE and not (k == 'style' and placed)))
         node = Node(tag, kept)
