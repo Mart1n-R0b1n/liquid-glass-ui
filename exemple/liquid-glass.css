@@ -1,4 +1,4 @@
-/* Liquid Glass UI — charte graphique figée des gabarits « Vitrine » et « Application ».
+/* Liquid Glass UI — charte graphique figée de tous les gabarits du kit.
    FICHIER FIGÉ : à copier tel quel, ne jamais le modifier dans un site.
    Thème clair ou sombre automatique (prefers-color-scheme). Les rayons des surfaces .lg-glass
    doivent rester égaux aux réglages PRESETS de liquid-glass.js. */
@@ -427,6 +427,50 @@ button, input { font: inherit; color: inherit; }
 .lg-articles, .lg-faq { display: grid; gap: 20px; }
 .lg-article { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 24px; align-items: center; }
 .lg-article__body { display: grid; gap: 10px; justify-items: start; }
+
+/* ---------- Fenêtre plein écran (gabarits « Fenêtre » et « Confirmation ») ----------
+   Une seule surface de verre qui occupe tout l'écran (marges et zones sûres comprises), au-dessus de la page.
+   Ouverte : la barre, la page et les onglets s'effacent (rien ne passe derrière le verre), la page devient inerte.
+   En-tête (étiquette, titre, bouton fermer) -> corps qui défile -> pied avec l'action. Ouverture par liquid-glass.js. */
+.lg-modal {
+  position: fixed; z-index: 25;
+  inset: max(10px, env(safe-area-inset-top)) var(--lg-gutter) max(14px, env(safe-area-inset-bottom));
+  display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: 20px;
+  padding: clamp(20px, 4vw, 40px) clamp(20px, 5vw, 56px); border-radius: 32px;
+  opacity: 0; visibility: hidden; translate: 0 14px;
+  transition: opacity var(--lg-dur) var(--lg-ease), translate var(--lg-dur) var(--lg-ease), visibility 0s linear var(--lg-dur);
+}
+.lg-modal > * { width: min(100%, 860px); margin-inline: auto; }
+.lg-modal__head { display: flex; align-items: start; justify-content: space-between; gap: 16px; }
+.lg-modal__titles { display: grid; gap: 6px; }
+.lg-modal__close {
+  flex: none; display: grid; place-items: center; width: 44px; height: 44px; padding: 0;
+  border: 0; border-radius: 999px; background: var(--lg-chip); color: var(--lg-ink); cursor: pointer;
+  transition: background-color var(--lg-dur) var(--lg-ease);
+}
+.lg-modal__close:hover { background: var(--lg-chip-strong); }
+.lg-modal__close span { grid-area: 1 / 1; width: 18px; height: 2px; border-radius: 2px; background: currentColor; rotate: 45deg; }
+.lg-modal__close span:last-child { rotate: -45deg; }
+.lg-modal__body {
+  display: grid; align-content: start; gap: 20px; min-height: 0;
+  overflow-y: auto; overflow-x: clip; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+}
+.lg-modal__section { display: grid; gap: 12px; }
+.lg-modal__foot { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 12px; padding-top: 20px; border-top: 1px solid var(--lg-line); }
+.lg-modal--center .lg-modal__body { align-content: safe center; justify-items: center; text-align: center; }
+.lg-modal--center .lg-modal__foot { justify-content: center; }
+.lg-modal:focus-visible { outline: none; } /* le focus est posé sur la fenêtre à l'ouverture ; Tab mène à la croix */
+.lg-modal__media { width: 100%; aspect-ratio: 21 / 9; object-fit: cover; border-radius: 20px; background: var(--lg-chip); }
+.lg-modal__icon { width: 72px; height: 72px; border-radius: 20px; object-fit: cover; }
+.lg-topbar, .lg-tabbar { transition: opacity var(--lg-dur) var(--lg-ease), visibility 0s; }
+.lg-modal-open .lg-modal { opacity: 1; visibility: visible; translate: 0; transition-delay: 0s; }
+.lg-modal-open :is(.lg-topbar, .lg-main, .lg-tabbar) {
+  opacity: 0; visibility: hidden; transition: opacity var(--lg-dur) var(--lg-ease), visibility 0s linear var(--lg-dur);
+}
+@media (max-width: 859px) {
+  .lg-modal__foot > .lg-btn { flex: 1 1 auto; }
+  .lg-modal__media { aspect-ratio: 16 / 10; }
+}
 
 /* ---------- Points de rupture communs ---------- */
 @media (max-width: 859px) {

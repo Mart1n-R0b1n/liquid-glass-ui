@@ -3,7 +3,7 @@
    flou de lisibilité à la demande, thème clair/sombre automatique, garde anti-chevauchement,
    menu à « Plus » au-delà de 6 pages, onglets à icônes en bas sur mobile, et montage automatique des gabarits « Vitrine »,
    « Application », « Texte », « Contact », « Connexion », « Galerie », « Articles », « Tarifs »,
-   « FAQ » et « Libre ». Aucune dépendance.
+   « FAQ », « Libre », « Fenêtre » et « Confirmation » (fenêtres plein écran). Aucune dépendance.
    FICHIER FIGÉ : à copier tel quel, ne jamais le modifier dans un site.
 
    Usage :
@@ -572,6 +572,7 @@ void main(){
     ['lg-tabbar__sheet', { radius: 28, bezel: 24, scale: 34, stretch: 0, layer: 20 }],
     ['lg-btn--glass', { radius: 999, bezel: 10, scale: 14, stretch: 0.08, layer: 1 }],
     ['lg-otp__cell', { radius: 16, bezel: 10, scale: 14, stretch: 0, layer: 1 }],
+    ['lg-modal', { radius: 32, bezel: 30, scale: 46, stretch: 0, layer: 30 }],
   ];
 
   function mountDrawer() {
@@ -840,6 +841,37 @@ void main(){
     }
   }
 
+  /* ---------- Fenêtre plein écran (gabarits « Fenêtre » et « Confirmation ») ----------
+     Ouverte à l'arrivée sur la page. La croix ou Échap la ferment ; tout bouton de la page qui la commande
+     (aria-controls) la rouvre. Ouverte, le reste de la page est effacé et inerte, le focus va sur la fenêtre ;
+     fermée, il revient au bouton qui la rouvre. */
+  function mountModal() {
+    const box = document.querySelector('.lg-modal');
+    if (!box) return;
+    const root = document.documentElement, close = box.querySelector('.lg-modal__close');
+    const openers = () => [...document.querySelectorAll(`[aria-controls="${box.id}"]`)].filter(b => !box.contains(b));
+    const saved = new Map(); // inertie d'avant l'ouverture (le tiroir fermé reste inerte)
+    let opener = null;
+    const isOpen = () => root.classList.contains('lg-modal-open');
+    const set = open => {
+      if (open === isOpen()) return;
+      root.classList.toggle('lg-modal-open', open);
+      box.inert = !open;
+      for (const b of openers()) b.setAttribute('aria-expanded', open);
+      if (open) for (const el of document.body.children) {
+        if (el === box || el.classList.contains('lg-canvas')) continue;
+        saved.set(el, el.inert); el.inert = true;
+      } else { for (const [el, was] of saved) el.inert = was; saved.clear(); }
+      wake(); scheduleGuard();
+      if (open) box.focus({ preventScroll: true });
+      else (opener || openers()[0])?.focus({ preventScroll: true });
+    };
+    for (const b of openers()) b.addEventListener('click', () => { opener = b; set(true); });
+    close?.addEventListener('click', () => set(false));
+    addEventListener('keydown', e => { if (e.key === 'Escape' && isOpen()) set(false); });
+    set(true);
+  }
+
   function mount() {
     init();
     scroller = document.querySelector('[data-lg-scroll]');
@@ -848,7 +880,7 @@ void main(){
       const pr = PRESETS.find(([c]) => el.classList.contains(c));
       if (pr) attach(el, pr[1]); else console.warn('[LiquidGlass] surface .lg-glass sans réglage de gabarit', el);
     }
-    mountDrawer(); mountRows(); mountForms(); mountOtp();
+    mountDrawer(); mountRows(); mountForms(); mountOtp(); mountModal();
     return api;
   }
 
