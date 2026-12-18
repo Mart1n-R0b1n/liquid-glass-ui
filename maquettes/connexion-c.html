@@ -1,0 +1,98 @@
+<!doctype html>
+<!-- MAQUETTE de disposition des boutons (proposition, hors kit). -->
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <title>Connexion — Maquettes</title>
+  <meta name="description" content="Maquette de disposition des boutons.">
+  <link rel="stylesheet" href="../liquid-glass-fonts.css">
+  <link rel="stylesheet" href="../liquid-glass.css">
+  <link rel="stylesheet" href="maquettes.css">
+  <script src="../liquid-glass.js" defer></script>
+</head>
+<body data-lg-template="connexion" class="mq-after-visible">
+  <a class="lg-skip" href="#contenu">Aller au contenu</a>
+
+  <header class="lg-topbar lg-glass" data-no-overlap>
+    <a class="lg-brand" href="index.html">
+      <img class="lg-brand__logo" src="../images/logo.svg" alt="">
+      <span class="lg-brand__name">Nom du site</span>
+    </a>
+    <nav class="lg-nav" aria-label="Navigation principale">
+      <ul class="lg-nav__list">
+        <li data-repeat><a class="lg-nav__link" data-icon="accueil" href="index.html">Accueil</a></li>
+        <li data-repeat><a class="lg-nav__link" data-icon="services" href="#services">Services</a></li>
+        <li data-repeat><a class="lg-nav__link" data-icon="apropos" href="#apropos">À propos</a></li>
+        <li data-repeat><a class="lg-nav__link" data-icon="contact" href="#">Contact</a></li>
+      </ul>
+    </nav>
+    <a class="lg-btn lg-btn--primary lg-topbar__cta" href="#">Action principale</a>
+    <button class="lg-menu-btn" type="button" aria-expanded="false" aria-controls="lg-drawer" aria-label="Ouvrir le menu" data-open-label="Ouvrir le menu" data-close-label="Fermer le menu" data-nav-label="Menu" data-more-label="Plus"><span></span><span></span></button>
+  </header>
+  <div class="lg-drawer lg-glass" id="lg-drawer" data-overlap-ok></div>
+
+  <main class="lg-main lg-auth" id="contenu" data-lg-scroll>
+    <div class="lg-section__head lg-glass mq-banner">
+      <p class="lg-eyebrow">Maquette · Connexion</p>
+      <h2 class="lg-h3">Variante C — Renvoi avec délai</h2>
+      <p class="lg-text">Comme A pour l'après-coche ; « Renvoyer le code » est grisé avec un délai affiché (« Possible dans 30 s »), puis devient actif. Montre l'état désactivé expliqué.</p>
+      <nav class="mq-variants" aria-label="Variantes">
+        <a href="connexion-a.html">Variante A</a>
+        <a href="connexion-b.html">Variante B</a>
+        <a href="connexion-c.html" aria-current="page">Variante C</a>
+        <a href="index.html">Toutes les maquettes</a>
+      </nav>
+    </div>
+
+    <section class="lg-panel lg-otp lg-glass" aria-labelledby="lg-otp-title">
+      <p class="lg-eyebrow">Connexion</p>
+      <h1 class="lg-title lg-swap" id="lg-otp-title">
+        <span data-state="idle">Entrez votre code</span>
+        <span data-state="done">C'est vérifié</span>
+      </h1>
+      <p class="lg-text lg-status lg-swap" role="status" aria-live="polite">
+        <span data-state="idle">Saisissez les 4 chiffres reçus.</span>
+        <span data-state="busy">Vérification…</span>
+        <span data-state="done">Votre code est correct.</span>
+        <span data-state="error">Code incorrect. Réessayez.</span>
+      </p>
+      <form class="lg-otp__form" action="#" method="post">
+        <div class="lg-otp__stage">
+          <input class="lg-otp__input" name="code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="4" pattern="[0-9]{4}" aria-label="Code à 4 chiffres" data-overlap-ok>
+          <div class="lg-otp__cells" aria-hidden="true">
+            <div class="lg-otp__cell lg-glass"><span class="lg-otp__ok"></span><span class="lg-otp__digit"></span></div>
+            <div class="lg-otp__cell lg-glass"><span class="lg-otp__ok"></span><span class="lg-otp__digit"></span></div>
+            <div class="lg-otp__cell lg-glass"><span class="lg-otp__ok"></span><span class="lg-otp__digit"></span></div>
+            <div class="lg-otp__cell lg-glass"><span class="lg-otp__ok"></span><span class="lg-otp__digit"></span></div>
+          </div>
+          <span class="lg-otp__bar" aria-hidden="true" data-overlap-ok></span>
+          <span class="lg-otp__bar" aria-hidden="true" data-overlap-ok></span>
+          <span class="lg-otp__bar" aria-hidden="true" data-overlap-ok></span>
+          <span class="lg-otp__bar" aria-hidden="true" data-overlap-ok></span>
+          <span class="lg-otp__check" aria-hidden="true" data-overlap-ok><svg viewBox="0 0 48 48"><path d="M13 25l8 8 15-17"/></svg></span>
+        </div>
+      </form>
+      <p class="lg-text lg-otp__demo">Mode démo : tout code à 4 chiffres est accepté.</p>
+      <div class="mq-resend">
+        <button class="mq-link mq-link--plain" type="button" disabled>Renvoyer le code</button>
+        <p class="mq-hint">Possible dans 30 s</p>
+      </div>
+      <div class="lg-actions lg-otp__after" data-no-overlap>
+        <a class="lg-btn lg-btn--primary" href="index.html">Continuer</a>
+        <button class="lg-btn lg-btn--glass lg-otp__replay lg-glass" type="button">Rejouer</button>
+      </div>
+    </section>
+
+    <footer class="lg-footer lg-glass">
+      <p class="lg-footer__brand">Nom du site</p>
+      <ul class="lg-footer__links">
+        <li data-repeat><a href="#">Mentions légales</a></li>
+        <li data-repeat><a href="#">Confidentialité</a></li>
+      </ul>
+      <p class="lg-footer__legal">© Année Nom du site. Tous droits réservés.</p>
+    </footer>
+  </main>
+</body>
+</html>

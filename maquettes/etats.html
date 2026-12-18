@@ -1,0 +1,83 @@
+<!doctype html>
+<!-- MAQUETTE de disposition des boutons (proposition, hors kit). -->
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <title>États des boutons — Maquettes</title>
+  <meta name="description" content="Maquette de disposition des boutons.">
+  <link rel="stylesheet" href="../liquid-glass-fonts.css">
+  <link rel="stylesheet" href="../liquid-glass.css">
+  <link rel="stylesheet" href="maquettes.css">
+  <script src="../liquid-glass.js" defer></script>
+</head>
+<body data-lg-template="libre">
+  <a class="lg-skip" href="#contenu">Aller au contenu</a>
+
+  <header class="lg-topbar lg-glass" data-no-overlap>
+    <a class="lg-brand" href="index.html">
+      <img class="lg-brand__logo" src="../images/logo.svg" alt="">
+      <span class="lg-brand__name">Nom du site</span>
+    </a>
+    <nav class="lg-nav" aria-label="Navigation principale">
+      <ul class="lg-nav__list">
+        <li data-repeat><a class="lg-nav__link" data-icon="accueil" href="index.html">Accueil</a></li>
+        <li data-repeat><a class="lg-nav__link" data-icon="services" href="#services">Services</a></li>
+        <li data-repeat><a class="lg-nav__link" data-icon="apropos" href="#apropos">À propos</a></li>
+        <li data-repeat><a class="lg-nav__link" data-icon="contact" href="#">Contact</a></li>
+      </ul>
+    </nav>
+    <a class="lg-btn lg-btn--primary lg-topbar__cta" href="#">Action principale</a>
+    <button class="lg-menu-btn" type="button" aria-expanded="false" aria-controls="lg-drawer" aria-label="Ouvrir le menu" data-open-label="Ouvrir le menu" data-close-label="Fermer le menu" data-nav-label="Menu" data-more-label="Plus"><span></span><span></span></button>
+  </header>
+  <div class="lg-drawer lg-glass" id="lg-drawer" data-overlap-ok></div>
+
+  <main class="lg-main" id="contenu" data-lg-scroll>
+    <div class="lg-section__head lg-glass mq-banner">
+      <p class="lg-eyebrow">Maquette · États des boutons</p>
+      <h2 class="lg-h3">Survol, focus, occupé, désactivé</h2>
+      <p class="lg-text">Échantillons visuels (pas de vrais boutons) : en haut le comportement actuel du kit, en bas la proposition. L'état « occupé » distingue l'attente (indicateur qui tourne) du bouton réellement désactivé.</p>
+      <nav class="mq-variants" aria-label="Variantes">
+        <a href="index.html">Toutes les maquettes</a>
+      </nav>
+    </div>
+
+    <section class="lg-panel lg-glass">
+      <h2 class="lg-h3">Actuel</h2>
+      <div class="mq-states">
+        <div class="mq-state"><span class="mq-state__name">Repos</span><span class="lg-btn lg-btn--primary  mq-sample">Envoyer</span></div>
+        <div class="mq-state"><span class="mq-state__name">Survol</span><span class="lg-btn lg-btn--primary is-hover mq-sample">Envoyer</span></div>
+        <div class="mq-state"><span class="mq-state__name">Focus clavier</span><span class="lg-btn lg-btn--primary is-focus mq-sample">Envoyer</span></div>
+        <div class="mq-state"><span class="mq-state__name">Occupé ou désactivé</span><span class="lg-btn lg-btn--primary is-old-disabled mq-sample">Envoyer</span></div>
+      </div>
+    </section>
+
+    <section class="lg-panel lg-glass">
+      <h2 class="lg-h3">Proposé</h2>
+      <div class="mq-states">
+        <div class="mq-state"><span class="mq-state__name">Repos</span><span class="lg-btn lg-btn--primary  mq-sample">Envoyer</span></div>
+        <div class="mq-state"><span class="mq-state__name">Survol</span><span class="lg-btn lg-btn--primary is-hover mq-sample">Envoyer</span></div>
+        <div class="mq-state"><span class="mq-state__name">Focus clavier</span><span class="lg-btn lg-btn--primary is-focus mq-sample">Envoyer</span></div>
+        <div class="mq-state"><span class="mq-state__name">Occupé</span><span class="lg-btn lg-btn--primary is-busy mq-sample">Envoyer</span></div>
+        <div class="mq-state"><span class="mq-state__name">Désactivé</span><span class="lg-btn lg-btn--primary is-disabled mq-sample">Envoyer</span></div>
+      </div>
+      <div class="mq-states">
+        <div class="mq-state"><span class="mq-state__name">Secondaire, repos</span><span class="lg-btn mq-soft  mq-sample">Envoyer</span></div>
+        <div class="mq-state"><span class="mq-state__name">Secondaire, survol</span><span class="lg-btn mq-soft is-hover mq-sample">Envoyer</span></div>
+        <div class="mq-state"><span class="mq-state__name">Secondaire, focus</span><span class="lg-btn mq-soft is-focus mq-sample">Envoyer</span></div>
+        <div class="mq-state"><span class="mq-state__name">Secondaire, désactivé</span><span class="lg-btn mq-soft is-disabled mq-sample">Envoyer</span></div>
+      </div>
+    </section>
+
+    <footer class="lg-footer lg-glass">
+      <p class="lg-footer__brand">Nom du site</p>
+      <ul class="lg-footer__links">
+        <li data-repeat><a href="#">Mentions légales</a></li>
+        <li data-repeat><a href="#">Confidentialité</a></li>
+      </ul>
+      <p class="lg-footer__legal">© Année Nom du site. Tous droits réservés.</p>
+    </footer>
+  </main>
+</body>
+</html>
