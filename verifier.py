@@ -6,6 +6,7 @@ Seuls peuvent changer : les textes (dans les limites de longueur de LIMITS), les
 doit être identique au gabarit. Seul le gabarit « libre » laisse choisir ses blocs, leur ordre et leur nombre.
 Chaque lien du menu porte data-icon, une icône du jeu ICONS de liquid-glass.js (onglets du bas sur mobile).
 Les pages d'un même dossier doivent avoir la même barre (donc le même menu) et le même pied de page. liquid-glass.css, liquid-glass.js et liquid-glass-fonts.css doivent être des copies exactes.
+Une même action (lien ou bouton de même libellé et de même cible) n'apparaît qu'une fois par page.
 
 Usage :  python3 verifier.py site/index.html [autre.html …]
          python3 verifier.py --self-test
@@ -49,13 +50,15 @@ def icons():
 
 
 ICONS = icons()
-TEMPLATES = ('vitrine', 'application', 'texte', 'contact', 'connexion', 'galerie', 'articles', 'tarifs', 'faq', 'libre')
+TEMPLATES = ('vitrine', 'application', 'texte', 'contact', 'connexion', 'galerie', 'articles', 'tarifs', 'faq', 'libre',
+             'fenetre', 'confirmation')
 INLINE = {'a', 'strong', 'em', 'br'}  # libres dans un p.lg-prose, sans class ni style
 
 
 class Node:
     def __init__(self, tag, attrs):
         self.tag, self.attrs, self.kids, self.full, self.text = tag, attrs, [], {}, ''
+        self.parts = []  # textes et éléments enfants, dans l'ordre du document
 
     @property
     def repeat(self):
@@ -78,6 +81,7 @@ class Tree(HTMLParser):
         node.full = {k: v or '' for k, v in attrs}
         parent = self.stack[-1]
         parent.kids.append(node)
+        parent.parts.append(node)
         if tag not in VOID:
             self.stack.append(node)
             classes = classes_of(attrs)
@@ -100,6 +104,7 @@ class Tree(HTMLParser):
             if item[0] is self.stack[-1] or 'lg-swap' not in item[1]:
                 item[2] += data
         self.stack[-1].text += data
+        self.stack[-1].parts.append(data)
         if self.stack[-1].tag in RAW and data.strip():
             self.stack[-1].kids.append(Node('#code', (('code', data.strip()),)))
 
@@ -189,6 +194,48 @@ def check_site(pages):
     return errors
 
 
+def label(node):
+    """Libellé d'une action : aria-label, sinon son texte (et le texte de remplacement de ses images)."""
+    if node.full.get('aria-label', '').strip():
+        return ' '.join(node.full['aria-label'].split())
+    def text(n):
+        return n.full.get('alt', '') if n.tag == 'img' else ''.join(p if isinstance(p, str) else ' ' + text(p) + ' '
+                                                                    for p in n.parts)
+    return ' '.join(text(node).split())
+
+
+def actions(node, page, form=None):
+    """(libellé, cible) de chaque lien et bouton de la page. Cible d'un lien : son adresse complète ; d'un bouton
+    d'envoi : l'action de son formulaire ; d'un autre bouton : l'élément qu'il commande (aria-controls)."""
+    if node.tag == 'form':
+        form = node
+    if node.tag == 'a' and 'href' in node.full:
+        yield label(node), urljoin(page, node.full['href'].strip())
+    elif node.tag == 'button':
+        kind = node.full.get('type', 'submit').strip().lower()
+        if kind == 'submit':
+            target = 'envoi vers ' + urljoin(page, (form.full.get('action', '') if form else '').strip())
+        else:
+            target = 'commande ' + (node.full.get('aria-controls', '').strip() or 'de la page')
+        yield label(node), target
+    for kid in node.kids:
+        yield from actions(kid, page, form)
+
+
+def check_unique(page, tree):
+    """Règle d'unicité : une même action (même libellé, même cible) n'apparaît qu'une fois sur une page.
+    Les copies faites par le moteur (tiroir, onglets du bas, « Plus ») ne sont pas dans le fichier et ne comptent pas."""
+    count, shown = {}, {}
+    for text, target in actions(tree.root, page.name):
+        if text:  # une action sans libellé ne se compare pas (lien d'image décorative, par exemple)
+            key = (text.casefold(), target)
+            count[key] = count.get(key, 0) + 1
+            shown.setdefault(key, (text, target))
+    return [f'{page}: action en double ({n} fois) « {shown[k][0]} » vers {shown[k][1]} : une même action '
+            'n\'apparaît qu\'une fois par page (changer le libellé ou la cible, ou retirer les doublons)'
+            for k, n in count.items() if n > 1]
+
+
 def check_all(pages):
     return [e for page in pages for e in check(page)] + check_site(pages)
 
@@ -215,6 +262,7 @@ def check(page):
         limit = min(LIMITS[c] for c in classes if c in LIMITS)
         if len(text) > limit:
             errors.append(f'{page}: texte trop long ({len(text)} > {limit} caractères) pour .{classes[0]} : « {text[:50]}… »')
+    errors += check_unique(page, tree)
     links = sum(1 for n in walk(tree.root) for k in n.kids if n.tag == 'ul' and ('class', 'lg-nav__list') in n.attrs)
     if links > MENU_MAX:
         errors.append(f'{page}: {links} liens dans le menu (maximum {MENU_MAX})')
@@ -244,6 +292,10 @@ def walk(n):
         yield from walk(k)
 
 
+def libre_src():
+    return (SKILL / 'gabarits' / 'libre.html').read_text(encoding='utf-8')
+
+
 def self_test():
     with tempfile.TemporaryDirectory() as d:
         d = pathlib.Path(d)
@@ -271,8 +323,8 @@ def self_test():
             ('vitrine lien de menu en plus', v.replace(li, li + li.replace('Contact', 'Blog')), True),
             ('vitrine lien de menu en moins', v.replace(li, ''), True),
             ('vitrine carte différente', v.replace('<h3 class="lg-h3">Deuxième point</h3>', '', 1), False),
-            ('vitrine menu à 10 liens', v.replace(li, li * 7), True),
-            ('vitrine menu à 11 liens', v.replace(li, li * 8), False),
+            ('vitrine menu à 10 liens', v.replace(li, ''.join(li.replace('>Contact<', f'>Page {i}<') for i in range(7))), True),
+            ('vitrine menu à 11 liens', v.replace(li, ''.join(li.replace('>Contact<', f'>Page {i}<') for i in range(8))), False),
             ('vitrine autre icône de menu', v.replace(li, li.replace('"contact"', '"agenda"')), True),
             ('vitrine icône de menu inconnue', v.replace(li, li.replace('"contact"', '"fusee"')), False),
             ('vitrine lien de menu sans icône', v.replace(li, li.replace(' data-icon="contact"', '')), False),
@@ -295,6 +347,24 @@ def self_test():
             ('vitrine image en ligne', v.replace('images/image.svg', 'https://exemple.fr/a.jpg'), True),
             ('connexion texte trop long hors des états',
              c.replace('<span data-state="idle">Entrez', 'x' * 60 + '<span data-state="idle">Entrez', 1), False),
+        ]
+        f = (SKILL / 'gabarits' / 'fenetre.html').read_text(encoding='utf-8')
+        cta = '<a class="lg-btn lg-btn--primary lg-topbar__cta" href="contact.html">Action principale</a>'
+        assert cta in v and 'href="#">Passer à l\'action</a>' in v and '>Choisir la deuxième</a>' in libre_src()
+        cases += [
+            ('unicité menu en double', v.replace(li, li * 2), False),
+            ('unicité action de la barre répétée dans la page', v.replace('href="#">Passer à l\'action</a>', 'href="contact.html">Action principale</a>'), False),
+            ('unicité même libellé, autre casse', v.replace('href="#">Passer à l\'action</a>', 'href="contact.html">ACTION principale</a>'), False),
+            ('unicité même libellé, autre cible', v.replace('href="#">Passer à l\'action</a>', 'href="texte.html">Action principale</a>'), True),
+            ('unicité même cible, autre libellé', v.replace('href="#">Passer à l\'action</a>', 'href="contact.html">Nous écrire</a>'), True),
+            ('unicité même ancre écrite autrement', v.replace('href="#">Passer à l\'action</a>', 'href="index.html#services">Action secondaire</a>'), False),
+            ('unicité formules au même libellé', libre_src().replace('>Choisir la deuxième</a>', '>Choisir la première</a>'), False),
+            ('unicité pied de page qui répète le menu', v.replace('<li data-repeat><a href="texte.html">Confidentialité</a></li>',
+                                                               '<li data-repeat><a href="contact.html">Contact</a></li>'), False),
+            ('unicité fenêtre : action reprise de la barre', f.replace('href="contact.html">Action de la fenêtre</a>', 'href="contact.html">Action principale</a>'), False),
+            ('unicité deux boutons identiques sans cible', (SKILL / 'gabarits' / 'application.html').read_text(encoding='utf-8')
+             .replace('>Action secondaire</button>', '>Action principale</button>'), False),
+            ('fenêtre sans bouton fermer', f.replace('<button class="lg-modal__close" type="button" aria-label="Fermer la fenêtre"><span></span><span></span></button>', ''), False),
         ]
         libre = (SKILL / 'gabarits' / 'libre.html').read_text(encoding='utf-8')
         found = [m[0] for m in re.finditer(r'^    <(\w+)\b[^\n]*\n.*?^    </\1>\n',

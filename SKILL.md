@@ -1,6 +1,6 @@
 ---
 name: "liquid-glass-ui"
-description: "Créer un site en vrai Liquid Glass façon Apple à partir de dix gabarits figés (Vitrine, Application, Texte, Contact, Connexion avec code, Galerie, Articles, Tarifs, FAQ, Libre à blocs au choix), jusqu'à 10 pages dans le menu : même charte graphique et même disposition pour tous les sites. Réfraction WebGL partout, thème clair/sombre automatique, barre en haut + onglets à icônes en bas sur mobile, ressorts, lisibilité à la demande, mise en page sans chevauchement."
+description: "Créer un site en vrai Liquid Glass façon Apple à partir de douze gabarits figés (Vitrine, Application, Texte, Contact, Connexion avec code, Galerie, Articles, Tarifs, FAQ, Libre à blocs au choix, Fenêtre et Confirmation en pop-up plein écran), jusqu'à 10 pages dans le menu : même charte graphique et même disposition pour tous les sites. Réfraction WebGL partout, thème clair/sombre automatique, barre en haut + onglets à icônes en bas sur mobile, ressorts, lisibilité à la demande, mise en page sans chevauchement, une même action jamais deux fois sur une page."
 ---
 
 # Liquid Glass UI : kit figé
@@ -20,11 +20,13 @@ description: "Créer un site en vrai Liquid Glass façon Apple à partir de dix 
 - `gabarits/tarifs.html` : formules côte à côte (nom, prix, avantages, bouton).
 - `gabarits/faq.html` : questions et réponses, toutes visibles.
 - `gabarits/libre.html` : page propre au site, composée avec les blocs du kit.
+- `gabarits/fenetre.html` : pop-up plein écran de contenu (annonce, détail, information importante) au-dessus d'une page courte.
+- `gabarits/confirmation.html` : pop-up plein écran de confirmation (une question, une action) au-dessus d'une page courte.
 - `liquid-glass.css` : charte graphique complète (couleurs claires et sombres, polices, tailles, espacements, composants, points de rupture). **Figé.**
 - `liquid-glass.js` : moteur de rendu (réfraction WebGL, aberration, liseré, ressorts, lisibilité, tiroir, onglets du bas, garde anti-chevauchement) et montage automatique. **Figé.**
 - `liquid-glass-fonts.css` : polices Outfit et Figtree intégrées (WOFF2 en data-URI, licence SIL OFL 1.1). **Figé.**
 - `images/` : images d'exemple (logo, icône, avatar, image), à remplacer.
-- `verifier.py` : vérifie qu'une page respecte son gabarit à l'identique.
+- `verifier.py` : vérifie qu'une page respecte son gabarit à l'identique et qu'aucune action n'y apparaît deux fois.
 
 ## Procédure (toujours la même)
 1. **Choisir le gabarit de chaque page** :
@@ -34,6 +36,7 @@ description: "Créer un site en vrai Liquid Glass façon Apple à partir de dix 
    - « Contact » pour la page de contact ;
    - « Connexion » pour la saisie d'un code reçu (vérification, connexion en deux étapes) ;
    - « Galerie », « Articles », « Tarifs », « FAQ » pour les pages de ces types ;
+   - « Fenêtre » ou « Confirmation » pour un pop-up plein écran (voir « Fenêtres plein écran ») ;
    - « Libre » pour toute autre page (voir « Page libre »). Préférer un gabarit dédié quand il convient.
    - Un gabarit peut servir à plusieurs pages d'un même site. Chaque article d'une liste est une page « Texte ».
    - Un site vitrine type : `index.html` (Vitrine) + `contact.html` (Contact) + `mentions-legales.html` (Texte). Les liens du menu et du pied de page pointent vers ces fichiers. La page d'accueil s'appelle toujours `index.html`.
@@ -49,9 +52,10 @@ description: "Créer un site en vrai Liquid Glass façon Apple à partir de dix 
    - les destinations des liens (`href`), l'`action` des formulaires, le `placeholder` du champ de recherche, `lang` de la page ;
    - l'état de départ : `aria-current="page"` sur le lien de menu de la page affichée (sur chaque page d'un site à plusieurs pages), `aria-pressed="true"` sur la ligne sélectionnée au départ (une seule) ;
    - le nombre d'éléments marqués `data-repeat` (liens du menu, cartes, avantages, indicateurs, lignes, propriétés, visuels, articles, formules, questions, liens du pied de page) : dupliquer ou retirer un élément en gardant exactement sa structure. Au moins un élément par liste.
-   - seule balise ajoutable : dans un paragraphe courant (`p.lg-prose` : pages « Texte », « FAQ » et blocs « Libre »), des liens `<a href>`, `<strong>`, `<em>` et `<br>`, sans `class` ni `style` ;
+   - seule balise ajoutable : dans un paragraphe courant (`p.lg-prose` : pages « Texte », « FAQ », « Fenêtre » et blocs « Libre »), des liens `<a href>`, `<strong>`, `<em>` et `<br>`, sans `class` ni `style` ;
+   - en respectant l'unicité des actions (voir « Une action, une seule fois par page ») ;
 4. **Ne rien changer d'autre** (hors choix des blocs d'une page « Libre ») : aucune balise, classe, attribut `style`, `<style>`, `<script>`, police, couleur, taille, section, ordre, ni CSS ou JS en plus. Une section du gabarit dont le site n'a pas besoin garde quand même sa place : lui donner un contenu pertinent.
-5. **Vérifier** : `python3 <dossier du skill>/verifier.py <dossier du site>/*.html` doit afficher « Conforme au gabarit. ». Il contrôle la structure, les fichiers figés, les longueurs maximales des textes, le nombre de liens du menu (10 au plus), l'icône de chaque lien du menu, la présence des images locales et, entre les pages d'un même dossier, la même barre et le même pied de page. Toujours passer toutes les pages en une seule commande. Sinon, corriger (raccourcir un texte plutôt que toucher au CSS) jusqu'à ce que ce soit le cas.
+5. **Vérifier** : `python3 <dossier du skill>/verifier.py <dossier du site>/*.html` doit afficher « Conforme au gabarit. ». Il contrôle la structure, les fichiers figés, les longueurs maximales des textes, le nombre de liens du menu (10 au plus), l'icône de chaque lien du menu, la présence des images locales, l'unicité des actions de chaque page et, entre les pages d'un même dossier, la même barre et le même pied de page. Toujours passer toutes les pages en une seule commande. Sinon, corriger (raccourcir un texte plutôt que toucher au CSS) jusqu'à ce que ce soit le cas.
 6. **Contrôler les deux écrans** dans un navigateur (voir « Contrôle avant livraison »).
 
 Si l'utilisateur demande un changement de charte, de disposition ou un bloc qui n'existe pas : expliquer que le skill impose une charte unique, et proposer de modifier le kit lui-même (les fichiers du skill), ce qui changera tous les futurs sites.
@@ -63,6 +67,27 @@ Si l'utilisateur demande un changement de charte, de disposition ou un bloc qui 
 - **Sur mobile (moins de 860 px), les pages sont en onglets en bas** (ajoutés par le moteur à partir des liens de la barre) : une capsule de verre qui ne montre que les icônes (le nom reste lu par les lecteurs d'écran), l'onglet de la page affichée en couleur d'accent. Jusqu'à 6 pages, toutes sont dans la capsule. À partir de 7, la capsule montre les **5 premières** et un **bouton rond « ⋯ »** à côté ouvre une feuille de tuiles (icône + nom) avec les autres ; il se change en croix, est coloré si la page affichée est dans la feuille, et se ferme avec la croix, Échap, une tuile ou un clic à côté. Le contenu s'efface pendant que la feuille est ouverte. L'action principale reste dans la barre du haut (en plus petit), qui ne garde que logo, nom et action.
 - Sur ordinateur, si la barre est trop étroite pour ses liens, le tiroir (bouton menu) montre toutes les pages.
 - Un site peut avoir plus de pages que le menu : les autres sont reliées depuis le pied de page ou le contenu (articles, mentions légales).
+
+## Une action, une seule fois par page (règle d'unicité)
+**Une même action n'apparaît jamais deux fois sur une même page.** Est une action tout lien (`<a href>`) ou bouton (`<button>`) ; deux actions sont la même quand elles ont **le même libellé et la même cible** :
+- **libellé** : le texte visible (ou l'`aria-label` s'il y en a un), sans tenir compte des majuscules ni des espaces en trop ;
+- **cible** : pour un lien, l'adresse complète (`#services` écrit dans `index.html` est la même cible que `index.html#services`) ; pour un bouton d'envoi, l'`action` de son formulaire ; pour un autre bouton, l'élément qu'il commande (`aria-controls`), sinon la page elle-même.
+
+En pratique :
+- le pied de page ne répète pas un lien du menu (la page « Contact » du menu ne revient pas en bas) ; ce qui n'est pas dans le menu peut y être (mentions légales, confidentialité) ;
+- un bloc de la page ne reprend pas le bouton de la barre : même cible, libellé différent (« Réserver » en haut, « Choisir mon atelier » dans l'appel à l'action), ou autre cible ;
+- éléments répétés (`data-repeat`) : chaque bouton a sa propre cible (un article = sa page) ou un libellé qui le distingue (« Choisir Essentiel », « Choisir Pro » plutôt que trois « Choisir ») ;
+- une fenêtre plein écran n'a qu'une croix pour se fermer : pas de bouton « Fermer » ou « Annuler » en plus.
+
+Ne comptent pas : les copies faites par le moteur (tiroir, onglets du bas, panneau « Plus », feuille « ⋯ »), qui reprennent le menu écrit une seule fois ; deux actions de même libellé vers des cibles différentes, ou de même cible avec des libellés différents. `verifier.py` signale chaque doublon (« action en double ») : changer le libellé ou la cible, ou retirer le doublon.
+
+## Fenêtres plein écran (gabarits « Fenêtre » et « Confirmation »)
+Un pop-up qui **occupe tout l'écran** : une seule surface de verre, du haut au bas de l'écran (marges et zones sûres comprises), sur ordinateur comme sur mobile.
+- **« Fenêtre »** : en-tête (étiquette, titre, croix) → contenu qui défile (image 21:9, 16:10 sur mobile ; intertitres et paragraphes répétables ; liste de propriétés) → pied avec **une** action. Pour une annonce, une nouveauté, le détail d'un élément, une information à lire avant de continuer.
+- **« Confirmation »** : en-tête (étiquette, croix) → icône, question en titre, une ou deux phrases, centrées → pied avec **une** action (« Confirmer », « Valider »…). Pour confirmer un choix ou annoncer la réussite d'une étape.
+- Sous la fenêtre, une page courte : barre, un panneau (titre, phrase, bouton qui rouvre la fenêtre), pied de page. Son bouton porte un libellé propre (« Revoir l'annonce »), jamais celui de l'action de la fenêtre.
+- Comportement (moteur, rien à écrire) : la fenêtre **s'ouvre à l'arrivée sur la page** en fondu (0,45 s) ; la croix ou Échap la ferment, le bouton de la page la rouvre. Ouverte, la barre, la page et les onglets s'effacent (rien ne passe derrière le verre) et deviennent inertes ; le focus va sur la fenêtre, Tab mène à la croix puis à l'action ; fermée, il revient au bouton qui la rouvre.
+- On change : les textes (dont l'`aria-label` de la croix), l'image, le lien de l'action, le nombre de sections, de paragraphes et de propriétés (`data-repeat`). Une seule action dans le pied, une seule croix : la croix est la seule façon de fermer (règle d'unicité).
 
 ## Page libre
 `gabarits/libre.html` contient un exemplaire de chaque bloc. Dans `<main>` :
@@ -144,6 +169,7 @@ Un écran tactile large (860 px et plus) a la disposition « ordinateur » avec 
 - **Gabarit Articles** : barre → en-tête → une carte par article, image à gauche et texte à droite (l'un sous l'autre sous 860 px) → pied de page.
 - **Gabarit FAQ** : barre → en-tête → une carte par question → pied de page.
 - **Gabarit Libre** : barre → en-tête ou bloc d'accueil → blocs au choix → pied de page.
+- **Gabarits Fenêtre, Confirmation** : barre → panneau (titre, phrase, bouton qui rouvre) → pied de page, puis la fenêtre plein écran au-dessus de tout (voir « Fenêtres plein écran »).
 - **Zone de contenu** : elle défile sous la barre, jamais derrière (rien ne passe sous le verre de la barre). Sur mobile (< 860 px), pas de coupure nette : les éléments qui montent s'effacent en fondu (24 px) en suivant la courbure du bas de la barre, texte et images (masque CSS) comme surfaces de verre (shader). La disposition au repos est inchangée.
 - **Tout texte est posé sur du verre** (barre, panneaux, cartes, en-têtes de section, pied de page) : la lisibilité automatique s'applique donc à tous les textes. Seules les images sont posées directement sur le fond.
 - **Thème clair ou sombre automatique** selon le réglage de l'appareil (`prefers-color-scheme`) ; bascule en direct si l'utilisateur change de réglage. Les deux palettes sont dans `liquid-glass.css`, le moteur les lit (fond, teinte du verre, voile, liseré, ombre).
@@ -153,8 +179,8 @@ Un écran tactile large (860 px et plus) a la disposition « ordinateur » avec 
 ## Moteur Liquid Glass (dans `liquid-glass.js`, rien à écrire)
 - Un canvas WebGL plein écran dessine le fond et toutes les surfaces `.lg-glass` en une passe. WebGL 1 existe sur Chrome, Edge, Safari (macOS, iOS), Firefox et Android : vraie réfraction partout.
 - Par surface : **réfraction convexe** dans le biseau (effet loupe, bords courbés), **aberration chromatique** sur les zones de forte courbure, **liseré** fin et asymétrique qui suit la lumière (curseur sur ordinateur, défilement sur tactile), **ombre portée** douce.
-- Réglages figés par type de surface (barre, tiroir, onglets du bas et leur feuille, panneaux, cartes, indicateurs, bouton de verre) dans `PRESETS` ; leurs rayons sont égaux aux `border-radius` du CSS.
-- Seules les surfaces visibles à l'écran comptent (au moins 13 en même temps sur la plupart des appareils) ; la barre, les onglets, le tiroir et la feuille des onglets passent toujours au-dessus.
+- Réglages figés par type de surface (barre, tiroir, onglets du bas et leur feuille, panneaux, cartes, indicateurs, bouton de verre, fenêtre plein écran) dans `PRESETS` ; leurs rayons sont égaux aux `border-radius` du CSS.
+- Seules les surfaces visibles à l'écran comptent (au moins 13 en même temps sur la plupart des appareils) ; la barre, les onglets, le tiroir et la feuille des onglets passent toujours au-dessus, et la fenêtre plein écran au-dessus de tout.
 - Repli translucide (sans réfraction) seulement si WebGL est absent ou perdu, ou pour les surfaces en trop au-delà de la limite ; retour automatique. Dans ce repli, le flou CSS n'apparaît que si la lisibilité l'exige.
 - Interdit : `backdrop-filter: blur()` seul, `backdrop-filter: url()`, faux verre en `rgba` + bordure, `ease`/`ease-in-out` sur les transformations.
 
@@ -179,11 +205,11 @@ Cartes, indicateurs, grands panneaux et boutons de verre gonflent au survol, s'�
 Assurée par le kit : grilles et flex avec `gap`, conteneurs `data-no-overlap`, aucun positionnement absolu pour la mise en page. La garde du moteur (`LiquidGlass.guard()`) repasse un conteneur en colonne si deux éléments se touchent et signale chevauchements et débordements dans la console. Des textes trop longs peuvent la déclencher : raccourcir le texte, ne jamais toucher au CSS.
 
 ## Images
-- Formats web (JPEG, PNG, WebP, SVG). Elles sont recadrées par le kit (`object-fit: cover`) aux proportions fixes : accueil 4:3, image + texte 5:4, détail 16:10, icônes et avatars carrés.
+- Formats web (JPEG, PNG, WebP, SVG). Elles sont recadrées par le kit (`object-fit: cover`) aux proportions fixes : accueil 4:3, image + texte 5:4, détail 16:10, fenêtre plein écran 21:9 (16:10 sur mobile), icônes et avatars carrés.
 - Placer les fichiers dans `images/` et changer seulement `src`. Une image n'est jamais derrière une surface de verre.
 
 ## Accessibilité (déjà dans le kit)
-Lien « Aller au contenu », repères (`header`, `nav`, `main`, `footer`), focus visible, tiroir et feuille des onglets accessibles au clavier, onglets à icônes nommés pour les lecteurs d'écran, lignes sélectionnables annoncées (`aria-pressed`), contrastes vérifiés dans les deux thèmes. À la charge du contenu : des `alt` qui décrivent vraiment les images, des libellés de liens explicites.
+Lien « Aller au contenu », repères (`header`, `nav`, `main`, `footer`), focus visible, tiroir et feuille des onglets accessibles au clavier, fenêtre plein écran annoncée comme boîte de dialogue (`role="dialog"`, `aria-modal`, Échap, page inerte derrière), onglets à icônes nommés pour les lecteurs d'écran, lignes sélectionnables annoncées (`aria-pressed`), contrastes vérifiés dans les deux thèmes. À la charge du contenu : des `alt` qui décrivent vraiment les images, des libellés de liens explicites.
 
 ## Livraison
 Un dossier : `index.html` (et autres pages éventuelles), `liquid-glass.css`, `liquid-glass.js`, `liquid-glass-fonts.css`, `images/`. Le site s'ouvre directement dans un navigateur, sans serveur, installation ni connexion.
@@ -204,7 +230,7 @@ Partout (chaque page) : `verifier.py` conforme, aucune erreur console, `LiquidGl
 - une page défilée : les éléments s'effacent en suivant la courbure de la barre, sans bord net ;
 - au repos, 28 px entre la barre et le premier bloc (sauf page Connexion : la carte est centrée verticalement, l'écart est plus grand sur un écran haut) ; aucun défilement horizontal.
 
-**Pages particulières** : formulaire de contact (champ vide refusé, message selon la destination), écran de code (saisie de 4 chiffres, animation jusqu'à la coche en 3 s au plus, « Rejouer » en démo).
+**Pages particulières** : formulaire de contact (champ vide refusé, message selon la destination), écran de code (saisie de 4 chiffres, animation jusqu'à la coche en 3 s au plus, « Rejouer » en démo), fenêtre plein écran (ouverte à l'arrivée et bord à bord à toutes les largeurs, fermée par la croix et Échap, rouverte par le bouton de la page, `LiquidGlass.guard()` vide ouverte et fermée).
 
 **Durées** : animations régulières ≤ 0,5 s, séquence du code ≤ 3 s (voir « Durées des animations »).
 
@@ -214,5 +240,6 @@ Si un point ne peut pas être contrôlé (pas de navigateur, pas de téléphone 
 - « Identique » veut dire même charte et même disposition. Des textes plus longs changent les retours à la ligne et peuvent faire passer la barre en tiroir plus tôt.
 - Les polices intégrées couvrent les alphabets latins ; un texte en grec, cyrillique, arabe, etc. s'affiche avec la police du système.
 - Le verre ne réfracte que le fond du moteur, pas les images de la page.
-- Le kit a dix gabarits. Pour un besoin que les blocs ne couvrent pas (panier, inscription avec mot de passe, carte, vidéo…), le dire et proposer d'ajouter un gabarit ou un bloc figé au kit.
+- Le kit a douze gabarits. Pour un besoin que les blocs ne couvrent pas (panier, inscription avec mot de passe, carte, vidéo…), le dire et proposer d'ajouter un gabarit ou un bloc figé au kit.
 - La FAQ ne se replie pas, la galerie n'agrandit pas les images, les listes ne filtrent pas.
+- Une fenêtre plein écran est propre à sa page et s'ouvre à l'arrivée : on y accède par un lien vers cette page (pas d'ouverture depuis une autre page sans la recharger). Une seule fenêtre par page.
