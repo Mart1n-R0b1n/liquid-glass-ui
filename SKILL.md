@@ -17,7 +17,7 @@ description: "Créer un site en vrai Liquid Glass façon Apple à partir de douz
 - `gabarits/connexion.html` : écran de code à 4 chiffres (OTP) animé.
 - `gabarits/galerie.html` : grille d'images avec titre et légende (portfolio, produits, photos).
 - `gabarits/articles.html` : liste d'articles ou d'actualités (image, date, titre, résumé, lien).
-- `gabarits/tarifs.html` : formules côte à côte (nom, prix, avantages, bouton).
+- `gabarits/tarifs.html` : formules côte à côte (nom, prix, avantages, bouton), une formule recommandée au choix.
 - `gabarits/faq.html` : questions et réponses, toutes visibles.
 - `gabarits/libre.html` : page propre au site, composée avec les blocs du kit.
 - `gabarits/fenetre.html` : pop-up plein écran de contenu (annonce, détail, information importante) au-dessus d'une page courte.
@@ -49,6 +49,7 @@ description: "Créer un site en vrai Liquid Glass façon Apple à partir de douz
    - `<title>` et `<meta name="description" content>` ;
    - les images : attribut `src` (fichier de l'utilisateur ou image adaptée dans `images/`) et `alt` (description réelle ; `alt=""` pour un logo ou une icône décorative) ;
    - l'icône de chaque lien du menu, **obligatoire** : `data-icon` (voir « Menu et pages ») ;
+   - la formule recommandée (pages « Tarifs » et bloc « formules » de « Libre ») : `data-badge="Recommandée"` sur le titre d'**une** formule au plus, que l'on déplace, renomme (14 caractères au plus) ou retire (voir « Disposition des boutons ») ;
    - les destinations des liens (`href`), l'`action` des formulaires, le `placeholder` du champ de recherche, `lang` de la page ;
    - l'état de départ : `aria-current="page"` sur le lien de menu de la page affichée (sur chaque page d'un site à plusieurs pages), `aria-pressed="true"` sur la ligne sélectionnée au départ (une seule) ;
    - le nombre d'éléments marqués `data-repeat` (liens du menu, cartes, avantages, indicateurs, lignes, propriétés, visuels, articles, formules, questions, liens du pied de page) : dupliquer ou retirer un élément en gardant exactement sa structure. Au moins un élément par liste.
@@ -77,17 +78,28 @@ En pratique :
 - le pied de page ne répète pas un lien du menu (la page « Contact » du menu ne revient pas en bas) ; ce qui n'est pas dans le menu peut y être (mentions légales, confidentialité) ;
 - un bloc de la page ne reprend pas le bouton de la barre : même cible, libellé différent (« Réserver » en haut, « Choisir mon atelier » dans l'appel à l'action), ou autre cible ;
 - éléments répétés (`data-repeat`) : chaque bouton a sa propre cible (un article = sa page) ou un libellé qui le distingue (« Choisir Essentiel », « Choisir Pro » plutôt que trois « Choisir ») ;
-- une fenêtre plein écran n'a qu'une croix pour se fermer : pas de bouton « Fermer » ou « Annuler » en plus.
+- une fenêtre plein écran n'a qu'un bouton pour se fermer, dans son pied : pas de croix ni de second « Fermer » en plus.
 
 Ne comptent pas : les copies faites par le moteur (tiroir, onglets du bas, panneau « Plus », feuille « ⋯ »), qui reprennent le menu écrit une seule fois ; deux actions de même libellé vers des cibles différentes, ou de même cible avec des libellés différents. `verifier.py` signale chaque doublon (« action en double ») : changer le libellé ou la cible, ou retirer le doublon.
 
+## Disposition des boutons (règle figée)
+Mêmes places et même hiérarchie sur tous les sites ; tout est dans le kit, rien à régler à la main.
+- **Hiérarchie** : un bouton principal (plein, couleur d'accent) par groupe ; le secondaire est en verre sur le fond, ou « doux » (`lg-btn--soft`) dans une surface de verre ; un lien d'action (`lg-link`) pour une action discrète (« Renvoyer le code »).
+- **Ordre** : le principal est écrit en premier, sauf dans le pied d'une fenêtre où il est écrit en dernier (à droite du bouton qui ferme) ; sur mobile, le principal est toujours en haut.
+- **Accueil (Vitrine)** : principal puis secondaire, côte à côte sur ordinateur ; sous 860 px, empilés en pleine largeur. **Appel à l'action** : bouton centré, pleine largeur sous 860 px.
+- **Formulaire de contact** : « Envoyer » sur toute la largeur du formulaire, sur tous les écrans.
+- **Formules (Tarifs, Libre)** : boutons alignés en bas des cartes, sur toute leur largeur, même si les listes d'avantages n'ont pas la même longueur. Si une formule porte `data-badge` sur son titre, elle affiche le badge et garde seule le bouton principal ; les autres passent en secondaire. Sans `data-badge`, tous les boutons restent principaux.
+- **Connexion** : « Renvoyer le code » (lien d'action) sous les cases, grisé pendant 30 s avec « Nouveau code possible dans 30 s. » ; après la coche, « Continuer » (principal) et « Rejouer » (démo) côte à côte, centrés.
+- **Fenêtre et Confirmation** : pas de croix ; au pied, le bouton qui ferme (« Plus tard », « Annuler ») puis l'action principale, à droite (centrés pour la Confirmation) ; sous 860 px, empilés en pleine largeur, principal en haut.
+- Zones tactiles : 44 px de haut au moins pour les boutons et liens d'action de la page (barre du haut sur mobile : 38 px, inchangé).
+
 ## Fenêtres plein écran (gabarits « Fenêtre » et « Confirmation »)
 Un pop-up qui **occupe tout l'écran** : une seule surface de verre, du haut au bas de l'écran (marges et zones sûres comprises), sur ordinateur comme sur mobile.
-- **« Fenêtre »** : en-tête (étiquette, titre, croix) → contenu qui défile (image 21:9, 16:10 sur mobile ; intertitres et paragraphes répétables ; liste de propriétés) → pied avec **une** action. Pour une annonce, une nouveauté, le détail d'un élément, une information à lire avant de continuer.
-- **« Confirmation »** : en-tête (étiquette, croix) → icône, question en titre, une ou deux phrases, centrées → pied avec **une** action (« Confirmer », « Valider »…). Pour confirmer un choix ou annoncer la réussite d'une étape.
+- **« Fenêtre »** : en-tête (étiquette, titre) → contenu qui défile (image 21:9, 16:10 sur mobile ; intertitres et paragraphes répétables ; liste de propriétés) → pied : « Plus tard » (ferme) et **une** action. Pour une annonce, une nouveauté, le détail d'un élément, une information à lire avant de continuer.
+- **« Confirmation »** : en-tête (étiquette) → icône, question en titre, une ou deux phrases, centrées → pied : « Annuler » (ferme) et **une** action (« Confirmer », « Valider »…). Pour confirmer un choix ou annoncer la réussite d'une étape.
 - Sous la fenêtre, une page courte : barre, un panneau (titre, phrase, bouton qui rouvre la fenêtre), pied de page. Son bouton porte un libellé propre (« Revoir l'annonce »), jamais celui de l'action de la fenêtre.
-- Comportement (moteur, rien à écrire) : la fenêtre **s'ouvre à l'arrivée sur la page** en fondu (0,45 s) ; la croix ou Échap la ferment, le bouton de la page la rouvre. Ouverte, la barre, la page et les onglets s'effacent (rien ne passe derrière le verre) et deviennent inertes ; le focus va sur la fenêtre, Tab mène à la croix puis à l'action ; fermée, il revient au bouton qui la rouvre.
-- On change : les textes (dont l'`aria-label` de la croix), l'image, le lien de l'action, le nombre de sections, de paragraphes et de propriétés (`data-repeat`). Une seule action dans le pied, une seule croix : la croix est la seule façon de fermer (règle d'unicité).
+- Comportement (moteur, rien à écrire) : la fenêtre **s'ouvre à l'arrivée sur la page** en fondu (0,45 s) ; le bouton du pied qui ferme (« Plus tard », « Annuler ») ou Échap la ferment, le bouton de la page la rouvre. Ouverte, la barre, la page et les onglets s'effacent (rien ne passe derrière le verre) et deviennent inertes ; le focus va sur la fenêtre, Tab mène au contenu puis aux boutons du pied ; fermée, il revient au bouton qui la rouvre.
+- On change : les textes (dont le libellé du bouton qui ferme), l'image, le lien de l'action, le nombre de sections, de paragraphes et de propriétés (`data-repeat`). Dans le pied, un bouton qui ferme et une seule action : c'est la seule façon de fermer (règle d'unicité).
 
 ## Page libre
 `gabarits/libre.html` contient un exemplaire de chaque bloc. Dans `<main>` :
@@ -108,7 +120,7 @@ Pour que tous les sites gardent la même mise en page, chaque texte a une longue
 | Titre de section | 64 | Titre de carte, panneau, intertitre | 48 |
 | Chapeau d'accueil | 220 | Paragraphe court (cartes, sections) | 280 |
 | Paragraphe de page de texte | 1200 | Indicateur : libellé / valeur / évolution | 32 / 12 / 32 |
-| Ligne de liste : titre / détail | 40 / 48 | Badge | 14 |
+| Ligne de liste : titre / détail | 40 / 48 | Badge (et `data-badge`) | 14 |
 | Prix d'une formule (valeur d'indicateur) | 12 | Question de la FAQ (titre de carte) | 48 |
 | Pied de page : nom / mentions | 32 / 120 | Libellé de champ | 32 |
 
@@ -131,6 +143,7 @@ Chorégraphie figée, entièrement dans le moteur :
 3. Code accepté : cases et barres passent au vert, les cases convergent au centre et disparaissent, une case-coche apparaît en ressort avec la coche qui se dessine, un anneau qui s'étend et des particules. Titre, phrase d'état et boutons changent en fondu croisé (aucun texte remplacé d'un coup, aucune hauteur qui change).
 4. Code refusé : les cases reviennent en ligne, petite secousse, « Code incorrect », champ vidé.
 - `action="#"` (gabarit tel quel) : **démonstration**, tout code est accepté, la mention « Mode démo » et le bouton « Rejouer » (séquence inversée en douceur) sont visibles. Avec une vraie adresse dans `action`, le code est envoyé au serveur, le résultat dépend de sa réponse (2xx = accepté), et la mention démo et « Rejouer » disparaissent.
+- **Renvoyer le code** : grisé pendant le délai affiché (30 s, nombre dans `.lg-otp__timer`), puis actif. Avec une vraie adresse, un clic envoie `renvoyer=1` à la même `action` : une réponse 2xx affiche « Un nouveau code vous a été envoyé. », sinon « Renvoi impossible ». En démo, rien n'est envoyé et la page le dit. Le délai repart après chaque demande ; le serveur doit aussi limiter les renvois.
 - La vérification réelle d'un code se fait toujours côté serveur, jamais dans la page.
 
 ## Les deux écrans
@@ -230,7 +243,7 @@ Partout (chaque page) : `verifier.py` conforme, aucune erreur console, `LiquidGl
 - une page défilée : les éléments s'effacent en suivant la courbure de la barre, sans bord net ;
 - au repos, 28 px entre la barre et le premier bloc (sauf page Connexion : la carte est centrée verticalement, l'écart est plus grand sur un écran haut) ; aucun défilement horizontal.
 
-**Pages particulières** : formulaire de contact (champ vide refusé, message selon la destination), écran de code (saisie de 4 chiffres, animation jusqu'à la coche en 3 s au plus, « Rejouer » en démo), fenêtre plein écran (ouverte à l'arrivée et bord à bord à toutes les largeurs, fermée par la croix et Échap, rouverte par le bouton de la page, `LiquidGlass.guard()` vide ouverte et fermée).
+**Pages particulières** : formulaire de contact (champ vide refusé, message selon la destination), écran de code (saisie de 4 chiffres, animation jusqu'à la coche en 3 s au plus, « Rejouer » en démo, « Renvoyer le code » grisé 30 s puis actif), fenêtre plein écran (ouverte à l'arrivée et bord à bord à toutes les largeurs, fermée par le bouton du pied et Échap, rouverte par le bouton de la page, `LiquidGlass.guard()` vide ouverte et fermée).
 
 **Durées** : animations régulières ≤ 0,5 s, séquence du code ≤ 3 s (voir « Durées des animations »).
 
