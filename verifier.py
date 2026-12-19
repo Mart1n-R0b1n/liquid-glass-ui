@@ -25,7 +25,7 @@ from urllib.parse import unquote, urljoin, urlsplit
 SKILL = pathlib.Path(__file__).resolve().parent
 FREE = {'src', 'srcset', 'sizes', 'alt', 'href', 'aria-label', 'title', 'placeholder', 'content',
         'datetime', 'aria-current', 'aria-pressed', 'width', 'height', 'lang', 'action',
-        'data-open-label', 'data-close-label', 'data-nav-label', 'data-more-label', 'data-icon'}
+        'data-open-label', 'data-close-label', 'data-nav-label', 'data-more-label', 'data-icon', 'data-badge'}
 VOID = {'area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'source', 'track', 'wbr'}
 RAW = {'style', 'script'}
 FROZEN = ('liquid-glass.css', 'liquid-glass.js', 'liquid-glass-fonts.css')
@@ -39,6 +39,7 @@ LIMITS = {
     'lg-row__title': 40, 'lg-row__meta': 48, 'lg-badge': 14,
     'lg-footer__brand': 32, 'lg-footer__legal': 120, 'lg-field__label': 32,
 }
+BADGE_MAX = 14  # badge d'une formule recommandée (data-badge), comme .lg-badge
 MENU_MAX = 10  # pages dans le menu ; au-delà de 6, la barre en montre 5 et un bouton « Plus »
 
 
@@ -263,6 +264,14 @@ def check(page):
         if len(text) > limit:
             errors.append(f'{page}: texte trop long ({len(text)} > {limit} caractères) pour .{classes[0]} : « {text[:50]}… »')
     errors += check_unique(page, tree)
+    for n in walk(tree.root):
+        badges = [k for card in n.kids for k in card.kids if 'data-badge' in k.full]
+        if len(badges) > 1:
+            errors.append(f'{page}: {len(badges)} formules recommandées (data-badge) dans une même liste : une seule')
+        for k in badges:
+            text = ' '.join(k.full['data-badge'].split())
+            if not text or len(text) > BADGE_MAX:
+                errors.append(f'{page}: badge « {text} » vide ou trop long (maximum {BADGE_MAX} caractères)')
     links = sum(1 for n in walk(tree.root) for k in n.kids if n.tag == 'ul' and ('class', 'lg-nav__list') in n.attrs)
     if links > MENU_MAX:
         errors.append(f'{page}: {links} liens dans le menu (maximum {MENU_MAX})')
@@ -364,7 +373,17 @@ def self_test():
             ('unicité fenêtre : action reprise de la barre', f.replace('href="contact.html">Action de la fenêtre</a>', 'href="contact.html">Action principale</a>'), False),
             ('unicité deux boutons identiques sans cible', (SKILL / 'gabarits' / 'application.html').read_text(encoding='utf-8')
              .replace('>Action secondaire</button>', '>Action principale</button>'), False),
-            ('fenêtre sans bouton fermer', f.replace('<button class="lg-modal__close" type="button" aria-label="Fermer la fenêtre"><span></span><span></span></button>', ''), False),
+            ('fenêtre sans bouton fermer', f.replace('<button class="lg-btn lg-btn--soft lg-modal__close" type="button">Plus tard</button>', ''), False),
+            ('fenêtre bouton fermer renommé', f.replace('>Plus tard</button>', '>Fermer</button>'), True),
+            ('tarifs sans formule recommandée', (SKILL / 'gabarits' / 'tarifs.html').read_text(encoding='utf-8')
+             .replace(' data-badge="Recommandée"', ''), True),
+            ('tarifs autre formule recommandée', (SKILL / 'gabarits' / 'tarifs.html').read_text(encoding='utf-8')
+             .replace(' data-badge="Recommandée"', '').replace('<h2 class="lg-h3">Première formule</h2>',
+                                                           '<h2 class="lg-h3" data-badge="Populaire">Première formule</h2>'), True),
+            ('tarifs deux formules recommandées', (SKILL / 'gabarits' / 'tarifs.html').read_text(encoding='utf-8')
+             .replace('<h2 class="lg-h3">Première formule</h2>', '<h2 class="lg-h3" data-badge="Top">Première formule</h2>'), False),
+            ('tarifs badge trop long', (SKILL / 'gabarits' / 'tarifs.html').read_text(encoding='utf-8')
+             .replace('data-badge="Recommandée"', 'data-badge="Notre formule préférée"'), False),
         ]
         libre = (SKILL / 'gabarits' / 'libre.html').read_text(encoding='utf-8')
         found = [m[0] for m in re.finditer(r'^    <(\w+)\b[^\n]*\n.*?^    </\1>\n',

@@ -46,6 +46,9 @@
         <span data-state="busy">Vérification…</span>
         <span data-state="done">Votre code est correct.</span>
         <span data-state="error">Code incorrect. Réessayez.</span>
+        <span data-state="sent">Un nouveau code vous a été envoyé.</span>
+        <span data-state="demo-sent">Mode démo : aucun code n'est envoyé.</span>
+        <span data-state="resend-error">Renvoi impossible. Réessayez plus tard.</span>
       </p>
       <form class="lg-otp__form" action="#" method="post">
         <div class="lg-otp__stage">
@@ -64,6 +67,10 @@
         </div>
       </form>
       <p class="lg-text lg-otp__demo">Mode démo : tout code à 4 chiffres est accepté.</p>
+      <div class="lg-otp__resend">
+        <button class="lg-link lg-otp__again" type="button" disabled>Renvoyer le code</button>
+        <p class="lg-otp__wait">Nouveau code possible dans <span class="lg-otp__timer">30</span> s.</p>
+      </div>
       <div class="lg-actions lg-otp__after" data-no-overlap>
         <a class="lg-btn lg-btn--primary" href="index.html">Continuer</a>
         <button class="lg-btn lg-btn--glass lg-otp__replay lg-glass" type="button">Rejouer</button>

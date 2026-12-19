@@ -820,6 +820,35 @@ void main(){
         input.blur();
       }
 
+      // Renvoi du code : bouton grisé pendant le délai affiché (30 s), puis actif. Avec une vraie adresse, envoie
+      // « renvoyer=1 » à l'action du formulaire (2xx = nouveau code envoyé) ; en démo, n'envoie rien et le dit.
+      const again = root.querySelector('.lg-otp__again'), hint = root.querySelector('.lg-otp__wait');
+      const timer = root.querySelector('.lg-otp__timer');
+      if (again && hint && timer) {
+        const delay = parseInt(timer.textContent, 10) || 30;
+        let left = 0, tick = 0;
+        const count = () => {
+          left = delay; timer.textContent = left; again.disabled = true; hint.style.visibility = '';
+          clearInterval(tick);
+          tick = setInterval(() => {
+            timer.textContent = --left;
+            if (left > 0) return;
+            clearInterval(tick); again.disabled = false; hint.style.visibility = 'hidden'; // sans changer la hauteur
+          }, 1000);
+        };
+        count();
+        again.addEventListener('click', async () => {
+          if (busy || again.disabled) return;
+          again.disabled = true;
+          if (demo) show(root, 'demo-sent');
+          else {
+            const data = new FormData(); data.set('renvoyer', '1');
+            show(root, await post(action, data) ? 'sent' : 'resend-error');
+          }
+          count(); input.focus({ preventScroll: true });
+        });
+      }
+
       input.addEventListener('input', () => {
         if (busy) return;
         input.value = input.value.replace(/\D/g, '').slice(0, 4); paint();
@@ -842,7 +871,7 @@ void main(){
   }
 
   /* ---------- Fenêtre plein écran (gabarits « Fenêtre » et « Confirmation ») ----------
-     Ouverte à l'arrivée sur la page. La croix ou Échap la ferment ; tout bouton de la page qui la commande
+     Ouverte à l'arrivée sur la page. Le bouton du pied qui la ferme (.lg-modal__close) ou Échap la ferment ; tout bouton de la page qui la commande
      (aria-controls) la rouvre. Ouverte, le reste de la page est effacé et inerte, le focus va sur la fenêtre ;
      fermée, il revient au bouton qui la rouvre. */
   function mountModal() {

@@ -104,6 +104,15 @@ button, input { font: inherit; color: inherit; }
 .lg-btn--primary { background: var(--lg-accent); color: var(--lg-on-accent); box-shadow: 0 10px 24px -12px var(--lg-accent); }
 .lg-btn--primary:hover { translate: 0 -2px; }
 .lg-btn--glass { color: var(--lg-ink); }
+/* Secondaire sans verre : dans une surface de verre (fenêtre, carte), où un bouton de verre ne se verrait pas. */
+.lg-btn--soft { background: var(--lg-chip-strong); color: var(--lg-ink); box-shadow: inset 0 0 0 1px var(--lg-line); }
+.lg-btn--soft:hover { box-shadow: inset 0 0 0 1.5px var(--lg-accent); }
+/* Lien d'action (tertiaire) : texte en couleur d'accent, zone tactile de 44 px. */
+.lg-link {
+  display: inline-flex; align-items: center; min-height: 44px; padding: 0 6px; border: 0; background: none;
+  color: var(--lg-accent); font: 600 15px/1 var(--lg-font); text-decoration: none; cursor: pointer;
+}
+.lg-link:disabled { color: var(--lg-ink-3); cursor: not-allowed; }
 .lg-actions { display: flex; flex-wrap: wrap; gap: 12px; }
 
 /* ---------- Barre du haut (même sur les deux gabarits) ---------- */
@@ -307,6 +316,19 @@ button, input { font: inherit; color: inherit; }
 .lg-cta { display: grid; gap: 16px; justify-items: center; text-align: center; padding: clamp(28px, 5vw, 56px); border-radius: 32px; }
 .lg-cta .lg-text { margin-inline: auto; }
 
+/* ---------- Formules (Tarifs, bloc « formules » de Libre) ----------
+   Boutons alignés en bas des cartes, sur toute leur largeur. Une formule peut être recommandée (data-badge sur son
+   titre) : son titre porte le badge et elle seule garde le bouton principal, les autres passent en secondaire. */
+.lg-grid > .lg-card:has(> .lg-checks) { grid-template-rows: auto auto auto minmax(0, 1fr) auto; align-content: stretch; }
+.lg-grid > .lg-card:has(> .lg-checks) > .lg-checks { align-self: start; }
+.lg-grid > .lg-card:has(> .lg-checks) > .lg-btn { align-self: end; width: 100%; }
+.lg-h3[data-badge] { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.lg-h3[data-badge]::after { content: attr(data-badge); padding: 4px 10px; border-radius: 999px; background: var(--lg-accent-soft);
+  color: var(--lg-accent); font: 700 12px/1.2 var(--lg-font); white-space: nowrap; }
+.lg-grid:has(> .lg-card > .lg-h3[data-badge]) > .lg-card:not(:has(> .lg-h3[data-badge])) > .lg-btn--primary {
+  background: var(--lg-chip-strong); color: var(--lg-ink); box-shadow: inset 0 0 0 1px var(--lg-line);
+}
+
 /* ---------- Pied de page (même sur les deux gabarits) ---------- */
 .lg-footer { display: grid; gap: 14px; padding: 24px 28px; border-radius: 24px; }
 .lg-footer__brand { font: 700 17px/1.2 var(--lg-font-display); }
@@ -380,6 +402,7 @@ button, input { font: inherit; color: inherit; }
 }
 .lg-field textarea { min-height: 128px; resize: vertical; }
 .lg-field input:user-invalid, .lg-field textarea:user-invalid { border-color: var(--lg-danger); }
+.lg-form > .lg-actions > .lg-btn { flex: 1 1 100%; } /* envoi sur toute la largeur du formulaire */
 .lg-btn:disabled { opacity: .6; cursor: progress; }
 
 /* ---------- Gabarit Connexion (code à 4 chiffres) ---------- */
@@ -416,6 +439,10 @@ button, input { font: inherit; color: inherit; }
 .lg-otp--ok .lg-otp__bar { background: var(--lg-success); }
 .lg-otp__demo[hidden], .lg-otp__replay[hidden] { display: none; }
 .lg-otp__demo { font-size: 13px; color: var(--lg-ink-3); }
+.lg-otp__resend { display: grid; justify-items: center; gap: 2px;
+  transition: opacity var(--lg-dur) var(--lg-ease), visibility 0s linear 0s; }
+.lg-otp--done .lg-otp__resend { opacity: 0; visibility: hidden; transition: opacity var(--lg-dur) var(--lg-ease), visibility 0s linear var(--lg-dur); }
+.lg-otp__wait { font-size: 13px; color: var(--lg-ink-3); }
 .lg-otp__after { justify-content: center; opacity: 0; visibility: hidden; transition: opacity var(--lg-dur) var(--lg-ease), visibility 0s linear var(--lg-dur); }
 .lg-otp--done .lg-otp__after { opacity: 1; visibility: visible; transition-delay: 0s; }
 @keyframes lg-blink { 50% { opacity: 0; } }
@@ -431,7 +458,9 @@ button, input { font: inherit; color: inherit; }
 /* ---------- Fenêtre plein écran (gabarits « Fenêtre » et « Confirmation ») ----------
    Une seule surface de verre qui occupe tout l'écran (marges et zones sûres comprises), au-dessus de la page.
    Ouverte : la barre, la page et les onglets s'effacent (rien ne passe derrière le verre), la page devient inerte.
-   En-tête (étiquette, titre, bouton fermer) -> corps qui défile -> pied avec l'action. Ouverture par liquid-glass.js. */
+   En-tête (étiquette, titre) -> corps qui défile -> pied : bouton qui ferme (secondaire, .lg-modal__close) puis l'action
+   principale, à droite (centrés pour une confirmation) ; sur mobile, empilés en pleine largeur, principal en haut.
+   Ouverture par liquid-glass.js. */
 .lg-modal {
   position: fixed; z-index: 25;
   inset: max(10px, env(safe-area-inset-top)) var(--lg-gutter) max(14px, env(safe-area-inset-bottom));
@@ -443,14 +472,6 @@ button, input { font: inherit; color: inherit; }
 .lg-modal > * { width: min(100%, 860px); margin-inline: auto; }
 .lg-modal__head { display: flex; align-items: start; justify-content: space-between; gap: 16px; }
 .lg-modal__titles { display: grid; gap: 6px; }
-.lg-modal__close {
-  flex: none; display: grid; place-items: center; width: 44px; height: 44px; padding: 0;
-  border: 0; border-radius: 999px; background: var(--lg-chip); color: var(--lg-ink); cursor: pointer;
-  transition: background-color var(--lg-dur) var(--lg-ease);
-}
-.lg-modal__close:hover { background: var(--lg-chip-strong); }
-.lg-modal__close span { grid-area: 1 / 1; width: 18px; height: 2px; border-radius: 2px; background: currentColor; rotate: 45deg; }
-.lg-modal__close span:last-child { rotate: -45deg; }
 .lg-modal__body {
   display: grid; align-content: start; gap: 20px; min-height: 0;
   overflow-y: auto; overflow-x: clip; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
@@ -459,7 +480,7 @@ button, input { font: inherit; color: inherit; }
 .lg-modal__foot { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 12px; padding-top: 20px; border-top: 1px solid var(--lg-line); }
 .lg-modal--center .lg-modal__body { align-content: safe center; justify-items: center; text-align: center; }
 .lg-modal--center .lg-modal__foot { justify-content: center; }
-.lg-modal:focus-visible { outline: none; } /* le focus est posé sur la fenêtre à l'ouverture ; Tab mène à la croix */
+.lg-modal:focus-visible { outline: none; } /* le focus est posé sur la fenêtre à l'ouverture ; Tab mène au contenu puis au pied */
 .lg-modal__media { width: 100%; aspect-ratio: 21 / 9; object-fit: cover; border-radius: 20px; background: var(--lg-chip); }
 .lg-modal__icon { width: 72px; height: 72px; border-radius: 20px; object-fit: cover; }
 .lg-topbar, .lg-tabbar { transition: opacity var(--lg-dur) var(--lg-ease), visibility 0s; }
@@ -468,13 +489,16 @@ button, input { font: inherit; color: inherit; }
   opacity: 0; visibility: hidden; transition: opacity var(--lg-dur) var(--lg-ease), visibility 0s linear var(--lg-dur);
 }
 @media (max-width: 859px) {
-  .lg-modal__foot > .lg-btn { flex: 1 1 auto; }
+  .lg-modal__foot { flex-direction: column-reverse; flex-wrap: nowrap; align-items: stretch; }
   .lg-modal__media { aspect-ratio: 16 / 10; }
 }
 
 /* ---------- Points de rupture communs ---------- */
 @media (max-width: 859px) {
   .lg-hero, .lg-split, .lg-app__body, .lg-contact, .lg-article { grid-template-columns: minmax(0, 1fr); }
+  /* Boutons de l'accueil empilés en pleine largeur (principal en haut), bouton de l'appel à l'action étiré. */
+  .lg-hero__panel > .lg-actions { flex-direction: column; flex-wrap: nowrap; align-items: stretch; justify-self: stretch; }
+  .lg-cta > .lg-btn { justify-self: stretch; }
 }
 
 @media (prefers-reduced-motion: reduce) {
