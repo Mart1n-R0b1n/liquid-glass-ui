@@ -1,0 +1,268 @@
+<!doctype html>
+<!-- Maquettes : 5 variantes de cases à cocher pour liquid-glass-ui. Page de démonstration, hors gabarits. -->
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <title>Cases à cocher — maquettes Liquid Glass</title>
+  <link rel="stylesheet" href="liquid-glass-fonts.css">
+  <link rel="stylesheet" href="liquid-glass.css">
+  <script src="liquid-glass.js" defer></script>
+  <style>
+    /* ---------- Aperçu forcé d'un thème (démo uniquement) ----------
+       Les jetons sont repris de liquid-glass.css ; le moteur relit le thème à l'évènement « load ». */
+    :root[data-theme="light"] {
+      color-scheme: light;
+      --lg-page: #eaf2fd; --lg-ink: #12213d; --lg-ink-2: #3d4d6e; --lg-ink-3: #56647f;
+      --lg-accent: #2459e6; --lg-on-accent: #ffffff; --lg-success: #0b7a50; --lg-danger: #c42b36;
+      --lg-line: rgba(18, 33, 61, .12); --lg-chip: rgba(255, 255, 255, .45); --lg-chip-strong: rgba(255, 255, 255, .72);
+      --lg-field: rgba(255, 255, 255, .6); --lg-accent-soft: rgba(36, 89, 230, .12);
+      --lg-media-shadow: 0 24px 48px -24px rgba(18, 33, 61, .45);
+      --lg-scene: ciel; --lg-glass-tint: #ffffff; --lg-glass-tint-amount: .1; --lg-glass-veil: #f6f9ff;
+      --lg-glass-rim: 1; --lg-glass-shadow: .2; --lg-flat-bg: rgba(255, 255, 255, .5);
+    }
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --lg-page: #0a1020; --lg-ink: #eaf0ff; --lg-ink-2: #b9c4de; --lg-ink-3: #97a4c2;
+      --lg-accent: #7aa3ff; --lg-on-accent: #0a1020; --lg-success: #4fdcaa; --lg-danger: #ff8d94;
+      --lg-line: rgba(234, 240, 255, .14); --lg-chip: rgba(255, 255, 255, .08); --lg-chip-strong: rgba(255, 255, 255, .16);
+      --lg-field: rgba(10, 16, 32, .5); --lg-accent-soft: rgba(122, 163, 255, .18);
+      --lg-media-shadow: 0 24px 48px -24px rgba(0, 0, 0, .7);
+      --lg-scene: ville; --lg-glass-tint: #0e1628; --lg-glass-tint-amount: .3; --lg-glass-veil: #0c1426;
+      --lg-glass-rim: .75; --lg-glass-shadow: .45; --lg-flat-bg: rgba(14, 22, 40, .6);
+    }
+
+    /* ---------- Mise en page de la démo ---------- */
+    .demo-theme { display: flex; gap: 4px; margin-left: auto; padding: 4px; border-radius: 999px; background: var(--lg-chip); }
+    .demo-theme button {
+      min-height: 36px; padding: 0 14px; border: 0; border-radius: 999px; background: transparent;
+      font: 600 14px/1 var(--lg-font); color: var(--lg-ink-2); cursor: pointer;
+      transition: background-color var(--lg-dur) var(--lg-ease), color var(--lg-dur) var(--lg-ease);
+    }
+    .demo-theme button[aria-pressed="true"] { background: var(--lg-chip-strong); color: var(--lg-ink); }
+    .demo-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); }
+    .demo-tag {
+      justify-self: start; padding: 5px 12px; border-radius: 999px; background: var(--lg-accent); color: var(--lg-on-accent);
+      font: 700 13px/1 var(--lg-font); letter-spacing: .04em;
+    }
+    .demo-list { display: grid; gap: 6px; margin-top: 4px; padding-top: 16px; border-top: 1px solid var(--lg-line); }
+    .demo-note { font-size: 13px; color: var(--lg-ink-3); }
+
+    /* ---------- Socle commun ---------- */
+    .cb { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 12px;
+      min-height: 44px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+    .cb__input { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; pointer-events: none; }
+    .cb__text { display: grid; min-width: 0; }
+    .cb__title { font-weight: 600; font-size: 15px; line-height: 1.3; }
+    .cb__hint { font-size: 13px; color: var(--lg-ink-2); }
+    .cb__box { position: relative; display: grid; place-items: center; flex: none; }
+    .cb__box svg { width: 70%; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round;
+      stroke-dasharray: 24; stroke-dashoffset: 24; transition: stroke-dashoffset var(--lg-dur) var(--lg-ease); }
+    .cb__input:checked ~ .cb__box svg, .cb__input:checked ~ * .cb__box svg { stroke-dashoffset: 0; }
+    .cb__input:focus-visible ~ .cb__box, .cb__input:focus-visible ~ * .cb__box { outline: 3px solid var(--lg-accent); outline-offset: 3px; }
+    .cb:has(.cb__input:disabled) { opacity: .45; cursor: not-allowed; }
+    /* bord des cases vides : contraste ≥ 3:1 sur le verre dans les deux thèmes */
+    .cb { --cb-edge: color-mix(in srgb, var(--lg-ink-3) 85%, transparent); }
+
+    /* ---------- Variante 1 · Goutte : carré arrondi en verre, se remplit d'accent ---------- */
+    .v1 .cb__box {
+      width: 24px; height: 24px; border-radius: 8px; color: var(--lg-on-accent);
+      background: var(--lg-field);
+      box-shadow: inset 0 0 0 1.5px var(--cb-edge), inset 0 1px 1px rgba(255, 255, 255, .5), 0 2px 6px -2px rgba(0, 0, 0, .25);
+      transition: background-color var(--lg-dur) var(--lg-ease), box-shadow var(--lg-dur) var(--lg-ease), scale var(--lg-dur) var(--lg-ease);
+    }
+    .v1 .cb__input:checked ~ .cb__box {
+      background: var(--lg-accent);
+      box-shadow: inset 0 0 0 1.5px transparent, inset 0 1px 1px rgba(255, 255, 255, .45), inset 0 -2px 4px rgba(0, 0, 0, .18),
+        0 6px 14px -6px var(--lg-accent);
+    }
+    .v1 .cb:active .cb__box { scale: .86; }
+
+    /* ---------- Variante 2 · Perle : rond, perle brillante qui jaillit ---------- */
+    .v2 .cb__box {
+      width: 26px; height: 26px; border-radius: 50%; color: var(--lg-on-accent);
+      box-shadow: inset 0 0 0 1.5px var(--cb-edge);
+    }
+    .v2 .cb__box::before {
+      content: ""; position: absolute; inset: 0; border-radius: inherit;
+      background:
+        radial-gradient(circle at 34% 28%, rgba(255, 255, 255, .85) 0 12%, rgba(255, 255, 255, 0) 38%),
+        radial-gradient(circle at 60% 80%, color-mix(in srgb, var(--lg-accent) 70%, #000) 0, var(--lg-accent) 70%);
+      box-shadow: 0 6px 14px -5px var(--lg-accent), inset 0 -2px 3px rgba(0, 0, 0, .2);
+      scale: 0; transition: scale var(--lg-dur) var(--lg-ease);
+    }
+    .v2 .cb__box svg { position: relative; width: 62%; }
+    .v2 .cb__input:checked ~ .cb__box::before { scale: 1; }
+    .v2 .cb__input:checked ~ .cb__box { animation: v2-pop var(--lg-dur) var(--lg-ease); }
+    @keyframes v2-pop { 0% { scale: 1; } 40% { scale: 1.18; } 100% { scale: 1; } }
+
+    /* ---------- Variante 3 · Capsule : la puce entière est la case ---------- */
+    .v3 { display: flex; flex-wrap: wrap; gap: 8px; }
+    .v3 .cb {
+      display: inline-flex; gap: 0; min-height: 40px; padding: 0 16px; border-radius: 999px;
+      background: var(--lg-chip); box-shadow: inset 0 0 0 1px var(--lg-line);
+      font: 600 14px/1 var(--lg-font); color: var(--lg-ink-2);
+      transition: background-color var(--lg-dur) var(--lg-ease), color var(--lg-dur) var(--lg-ease),
+        box-shadow var(--lg-dur) var(--lg-ease), scale var(--lg-dur) var(--lg-ease);
+    }
+    .v3 .cb:hover { background: var(--lg-chip-strong); color: var(--lg-ink); }
+    .v3 .cb:active { scale: .95; }
+    .v3 .cb__box { width: 0; height: 16px; overflow: hidden; color: var(--lg-accent);
+      transition: width var(--lg-dur) var(--lg-ease), margin var(--lg-dur) var(--lg-ease); }
+    .v3 .cb__box svg { width: 16px; flex: none; }
+    .v3 .cb:has(.cb__input:checked) { background: var(--lg-accent-soft); color: var(--lg-accent); box-shadow: inset 0 0 0 1.5px var(--lg-accent); }
+    .v3 .cb__input:checked ~ .cb__box { width: 16px; margin-right: 8px; }
+    .v3 .cb:has(.cb__input:focus-visible) { outline: 3px solid var(--lg-accent); outline-offset: 3px; }
+    .v3 .cb__input:focus-visible ~ .cb__box { outline: none; }
+
+    /* ---------- Variante 4 · Carte : ligne sélectionnable avec pastille à droite ---------- */
+    .v4 { display: grid; gap: 6px; }
+    .v4 .cb {
+      grid-template-columns: 40px minmax(0, 1fr) auto; padding: 10px 14px 10px 10px; border-radius: 18px;
+      background: transparent; box-shadow: inset 0 0 0 1px var(--lg-line);
+      transition: background-color var(--lg-dur) var(--lg-ease), box-shadow var(--lg-dur) var(--lg-ease);
+    }
+    .v4 .cb:hover { background: var(--lg-chip); }
+    .v4 .cb:has(.cb__input:checked) { background: var(--lg-chip-strong); box-shadow: inset 0 0 0 1.5px var(--lg-accent); }
+    .v4 .cb__icon { width: 40px; height: 40px; border-radius: 12px; object-fit: cover; }
+    .v4 .cb__box {
+      width: 24px; height: 24px; border-radius: 50%; color: var(--lg-on-accent); box-shadow: inset 0 0 0 1.5px var(--cb-edge);
+      transition: background-color var(--lg-dur) var(--lg-ease), box-shadow var(--lg-dur) var(--lg-ease);
+    }
+    .v4 .cb__input:checked ~ .cb__box { background: var(--lg-accent); box-shadow: inset 0 0 0 1.5px var(--lg-accent); }
+
+    /* ---------- Variante 5 · Liquide : l'accent monte comme un liquide, avec une vague ---------- */
+    .v5 .cb__box {
+      width: 28px; height: 28px; border-radius: 10px; overflow: hidden; color: var(--lg-on-accent);
+      background: var(--lg-field); box-shadow: inset 0 0 0 1.5px var(--cb-edge);
+      transition: box-shadow var(--lg-dur) var(--lg-ease);
+      isolation: isolate;
+    }
+    .v5 .cb__box::before { /* le liquide : un grand carré arrondi qui tourne en montant (crête de vague) */
+      content: ""; position: absolute; z-index: -1; left: -60%; top: 0; width: 220%; aspect-ratio: 1; border-radius: 42%;
+      background: var(--lg-accent); translate: 0 100%; rotate: 0deg;
+      transition: translate var(--lg-dur) var(--lg-ease), rotate var(--lg-dur) var(--lg-ease);
+    }
+    .v5 .cb__box::after { /* reflet du verre, au-dessus du liquide */
+      content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+      background: linear-gradient(160deg, rgba(255, 255, 255, .55) 0 22%, rgba(255, 255, 255, 0) 45%);
+      box-shadow: inset 0 1px 1px rgba(255, 255, 255, .6);
+    }
+    .v5 .cb__box svg { transition-delay: .08s; }
+    .v5 .cb__input:checked ~ .cb__box { box-shadow: inset 0 0 0 1.5px var(--lg-accent), 0 6px 14px -6px var(--lg-accent); }
+    .v5 .cb__input:checked ~ .cb__box::before { translate: 0 -12%; rotate: 160deg; }
+  </style>
+</head>
+<body data-lg-template="maquette">
+  <a class="lg-skip" href="#contenu">Aller au contenu</a>
+
+  <header class="lg-topbar lg-glass">
+    <span class="lg-brand"><img class="lg-brand__logo" src="images/logo.svg" alt=""><span class="lg-brand__name">Cases à cocher</span></span>
+    <div class="demo-theme" role="group" aria-label="Thème de l'aperçu">
+      <button type="button" data-set-theme="" aria-pressed="true">Auto</button>
+      <button type="button" data-set-theme="light" aria-pressed="false">Clair</button>
+      <button type="button" data-set-theme="dark" aria-pressed="false">Sombre</button>
+    </div>
+  </header>
+
+  <main class="lg-main" id="contenu" data-lg-scroll>
+    <div class="lg-section__head lg-glass">
+      <p class="lg-eyebrow">Maquettes</p>
+      <h1 class="lg-title">Cinq cases à cocher</h1>
+      <p class="lg-text">Chaque variante est interactive (clic, toucher, Espace au clavier). Le sélecteur en haut force le thème clair ou sombre pour comparer.</p>
+    </div>
+
+    <div class="lg-grid demo-grid">
+      <!-- 1 · Goutte -->
+      <section class="lg-card lg-glass" aria-labelledby="v1-titre">
+        <span class="demo-tag">Variante 1</span>
+        <h2 class="lg-h3" id="v1-titre">Goutte</h2>
+        <p class="lg-text">Carré arrondi en verre, qui se remplit de la couleur d'accent ; la coche se dessine. Le plus classique.</p>
+        <div class="demo-list v1">
+          <label class="cb"><input class="cb__input" type="checkbox" checked><span class="cb__box"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+            <span class="cb__text"><span class="cb__title">Recevoir la lettre d'information</span><span class="cb__hint">Une fois par mois</span></span></label>
+          <label class="cb"><input class="cb__input" type="checkbox"><span class="cb__box"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+            <span class="cb__text"><span class="cb__title">Rappels par SMS</span></span></label>
+          <label class="cb"><input class="cb__input" type="checkbox" disabled><span class="cb__box"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+            <span class="cb__text"><span class="cb__title">Option indisponible</span><span class="cb__hint">État désactivé</span></span></label>
+        </div>
+      </section>
+
+      <!-- 2 · Perle -->
+      <section class="lg-card lg-glass" aria-labelledby="v2-titre">
+        <span class="demo-tag">Variante 2</span>
+        <h2 class="lg-h3" id="v2-titre">Perle</h2>
+        <p class="lg-text">Rond fin ; à la sélection, une perle brillante jaillit avec un petit rebond. Plus ludique.</p>
+        <div class="demo-list v2">
+          <label class="cb"><input class="cb__input" type="checkbox" checked><span class="cb__box"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+            <span class="cb__text"><span class="cb__title">Atelier semis</span><span class="cb__hint">Samedi matin</span></span></label>
+          <label class="cb"><input class="cb__input" type="checkbox"><span class="cb__box"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+            <span class="cb__text"><span class="cb__title">Atelier taille</span><span class="cb__hint">Dimanche après-midi</span></span></label>
+          <label class="cb"><input class="cb__input" type="checkbox" disabled><span class="cb__box"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+            <span class="cb__text"><span class="cb__title">Atelier complet</span><span class="cb__hint">État désactivé</span></span></label>
+        </div>
+      </section>
+
+      <!-- 3 · Capsule -->
+      <section class="lg-card lg-glass" aria-labelledby="v3-titre">
+        <span class="demo-tag">Variante 3</span>
+        <h2 class="lg-h3" id="v3-titre">Capsule</h2>
+        <p class="lg-text">La puce entière est la case : elle se teinte et une coche glisse à gauche du texte. Idéal pour des filtres.</p>
+        <div class="demo-list v3">
+          <label class="cb"><input class="cb__input" type="checkbox" checked><span class="cb__box"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>Potager</label>
+          <label class="cb"><input class="cb__input" type="checkbox"><span class="cb__box"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>Fleurs</label>
+          <label class="cb"><input class="cb__input" type="checkbox" checked><span class="cb__box"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>Aromatiques</label>
+          <label class="cb"><input class="cb__input" type="checkbox"><span class="cb__box"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>Compost</label>
+          <label class="cb"><input class="cb__input" type="checkbox" disabled><span class="cb__box"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>Désactivé</label>
+        </div>
+      </section>
+
+      <!-- 4 · Carte -->
+      <section class="lg-card lg-glass" aria-labelledby="v4-titre">
+        <span class="demo-tag">Variante 4</span>
+        <h2 class="lg-h3" id="v4-titre">Carte</h2>
+        <p class="lg-text">Ligne entière sélectionnable, pastille ronde à droite ; reprend le style des lignes du gabarit Application.</p>
+        <div class="demo-list v4">
+          <label class="cb"><img class="cb__icon" src="images/image.svg" alt=""><span class="cb__text"><span class="cb__title">Panier de saison</span><span class="cb__hint">12 € par semaine</span></span>
+            <input class="cb__input" type="checkbox" checked><span class="cb__box"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></label>
+          <label class="cb"><img class="cb__icon" src="images/image.svg" alt=""><span class="cb__text"><span class="cb__title">Kit de graines</span><span class="cb__hint">8 €</span></span>
+            <input class="cb__input" type="checkbox"><span class="cb__box"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></label>
+          <label class="cb"><img class="cb__icon" src="images/image.svg" alt=""><span class="cb__text"><span class="cb__title">Livraison à domicile</span><span class="cb__hint">État désactivé</span></span>
+            <input class="cb__input" type="checkbox" disabled><span class="cb__box"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></label>
+        </div>
+      </section>
+
+      <!-- 5 · Liquide -->
+      <section class="lg-card lg-glass" aria-labelledby="v5-titre">
+        <span class="demo-tag">Variante 5</span>
+        <h2 class="lg-h3" id="v5-titre">Liquide</h2>
+        <p class="lg-text">Petit flacon de verre : l'accent y monte en vague, sous un reflet, puis la coche apparaît. La plus « liquid glass ».</p>
+        <div class="demo-list v5">
+          <label class="cb"><input class="cb__input" type="checkbox" checked><span class="cb__box"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+            <span class="cb__text"><span class="cb__title">J'accepte les conditions</span><span class="cb__hint">Obligatoire</span></span></label>
+          <label class="cb"><input class="cb__input" type="checkbox"><span class="cb__box"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+            <span class="cb__text"><span class="cb__title">Se souvenir de moi</span></span></label>
+          <label class="cb"><input class="cb__input" type="checkbox" disabled><span class="cb__box"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+            <span class="cb__text"><span class="cb__title">Option verrouillée</span><span class="cb__hint">État désactivé</span></span></label>
+        </div>
+      </section>
+    </div>
+
+    <footer class="lg-footer lg-glass">
+      <p class="lg-footer__brand">Maquettes liquid-glass-ui</p>
+      <p class="lg-footer__legal">Page de démonstration : aucune variante n'est encore intégrée au skill. Indiquez le numéro de la variante retenue.</p>
+    </footer>
+  </main>
+
+  <script>
+    // Aperçu du thème : force les jetons clairs ou sombres, puis demande au moteur de relire le thème.
+    for (const b of document.querySelectorAll('[data-set-theme]')) b.addEventListener('click', () => {
+      const t = b.dataset.setTheme;
+      if (t) document.documentElement.dataset.theme = t; else delete document.documentElement.dataset.theme;
+      for (const o of document.querySelectorAll('[data-set-theme]')) o.setAttribute('aria-pressed', o === b);
+      dispatchEvent(new Event('load'));
+    });
+  </script>
+</body>
+</html>
