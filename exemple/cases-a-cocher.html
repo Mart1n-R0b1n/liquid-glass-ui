@@ -79,23 +79,80 @@
     }
     .v1 .cb:active .cb__box { scale: .86; }
 
-    /* ---------- Variante 2 · Perle : rond, perle brillante qui jaillit ---------- */
+    /* ---------- Variante 2 · Perle : rond, perle de verre qui jaillit ----------
+       Cochage : la case se tasse sous le doigt, la perle gonfle sur un ressort du moteur (--pearl-spring),
+       le rond ondule comme une goutte, un reflet balaie la perle, une onde et un éclat s'échappent,
+       puis la coche se dessine. Décochage : la coche s'efface d'abord, la perle se résorbe vite.
+       Les animations ponctuelles (.is-on / .is-off) ne jouent qu'au changement, jamais au chargement. */
+    .v2 { --pearl-spring: cubic-bezier(.34, 1.56, .64, 1); --pearl-dur: 430ms; }
     .v2 .cb__box {
       width: 26px; height: 26px; border-radius: 50%; color: var(--lg-on-accent);
-      box-shadow: inset 0 0 0 1.5px var(--cb-edge);
+      box-shadow: inset 0 0 0 1.5px var(--cb-edge), inset 0 1px 2px rgba(0, 0, 0, .08);
+      transition: box-shadow var(--lg-dur) var(--lg-ease), scale 220ms var(--lg-ease);
     }
-    .v2 .cb__box::before {
-      content: ""; position: absolute; inset: 0; border-radius: inherit;
+    .v2 .cb:hover .cb__box { box-shadow: inset 0 0 0 1.5px var(--lg-accent), inset 0 1px 2px rgba(0, 0, 0, .08); }
+    .v2 .cb:active .cb__box { scale: .84; transition-duration: 120ms; }
+    .v2 .cb:has(.cb__input:disabled) .cb__box { scale: 1; box-shadow: inset 0 0 0 1.5px var(--cb-edge); }
+    .v2 .cb__input:checked ~ .cb__box { box-shadow: inset 0 0 0 1.5px transparent; }
+
+    /* la perle : dégradé profond, ombre interne, halo coloré */
+    .pearl {
+      position: absolute; inset: 0; border-radius: 50%; overflow: hidden;
       background:
-        radial-gradient(circle at 34% 28%, rgba(255, 255, 255, .85) 0 12%, rgba(255, 255, 255, 0) 38%),
-        radial-gradient(circle at 60% 80%, color-mix(in srgb, var(--lg-accent) 70%, #000) 0, var(--lg-accent) 70%);
-      box-shadow: 0 6px 14px -5px var(--lg-accent), inset 0 -2px 3px rgba(0, 0, 0, .2);
-      scale: 0; transition: scale var(--lg-dur) var(--lg-ease);
+        radial-gradient(circle at 50% 120%, color-mix(in srgb, var(--lg-accent) 55%, #fff) 0, transparent 55%),
+        radial-gradient(circle at 60% 75%, color-mix(in srgb, var(--lg-accent) 72%, #000) 0, var(--lg-accent) 72%);
+      box-shadow: 0 6px 14px -5px var(--lg-accent), inset 0 -2px 3px rgba(0, 0, 0, .22), inset 0 1px 1px rgba(255, 255, 255, .45);
+      scale: 0; opacity: 0;
+      /* disparition : rapide, en accélérant, après l'effacement de la coche */
+      transition: scale 200ms cubic-bezier(.5, 0, .9, .4) 60ms, opacity 140ms linear 120ms;
     }
-    .v2 .cb__box svg { position: relative; width: 62%; }
-    .v2 .cb__input:checked ~ .cb__box::before { scale: 1; }
-    .v2 .cb__input:checked ~ .cb__box { animation: v2-pop var(--lg-dur) var(--lg-ease); }
-    @keyframes v2-pop { 0% { scale: 1; } 40% { scale: 1.18; } 100% { scale: 1; } }
+    .v2 .cb__input:checked ~ .cb__box .pearl {
+      scale: 1; opacity: 1;
+      transition: scale var(--pearl-dur) var(--pearl-spring), opacity 90ms linear;
+    }
+    /* reflet spéculaire : au repos en haut à gauche, il arrive en balayant la perle */
+    .pearl__shine {
+      position: absolute; left: 18%; top: 12%; width: 46%; height: 30%; border-radius: 50%;
+      background: radial-gradient(ellipse at 50% 40%, rgba(255, 255, 255, .9), rgba(255, 255, 255, 0) 70%);
+      rotate: -28deg;
+    }
+    .pearl::after { /* éclat bref au moment où la perle naît, côté lumière */
+      content: ""; position: absolute; inset: 0; border-radius: inherit; opacity: 0;
+      background: radial-gradient(circle at 34% 28%, #fff 0, rgba(255, 255, 255, 0) 62%);
+    }
+
+    /* onde et éclat : hors de la perle, centrés sur la case */
+    .pearl__ring, .pearl__spark { position: absolute; left: 50%; top: 50%; pointer-events: none; opacity: 0; }
+    .pearl__ring { width: 26px; height: 26px; margin: -13px; border-radius: 50%; border: 2px solid var(--lg-accent); }
+    .pearl__spark {
+      width: 4px; height: 4px; margin: -2px; border-radius: 50%; color: var(--lg-accent);
+      --far: color-mix(in srgb, var(--lg-accent) 55%, var(--lg-ink));
+      box-shadow: 0 -21px currentColor, 18px -11px var(--far), 18px 11px currentColor,
+        0 21px var(--far), -18px 11px currentColor, -18px -11px var(--far);
+    }
+    .v2 .cb__box svg { position: relative; z-index: 1; width: 62%; stroke-width: 3.2;
+      transition: stroke-dashoffset 130ms ease-in; } /* décochage : la coche part d'abord */
+    .v2 .cb__input:checked ~ .cb__box svg { transition: stroke-dashoffset 300ms cubic-bezier(.65, 0, .35, 1) 110ms; }
+
+    /* animations ponctuelles, posées par le script au changement */
+    .v2 .is-on .cb__box { animation: pearl-jelly 480ms cubic-bezier(.3, .7, .4, 1); }
+    .v2 .is-on .pearl__shine { animation: pearl-sweep 460ms cubic-bezier(.2, .8, .3, 1); }
+    .v2 .is-on .pearl::after { animation: pearl-flash 320ms ease-out; }
+    .v2 .is-on .pearl__ring { animation: pearl-ring 480ms cubic-bezier(.2, .7, .3, 1); }
+    .v2 .is-on .pearl__spark { animation: pearl-spark 480ms cubic-bezier(.2, .7, .3, 1) 60ms backwards; }
+    .v2 .is-off .cb__box { animation: pearl-settle 360ms cubic-bezier(.3, .7, .4, 1); }
+    @keyframes pearl-jelly {
+      0% { scale: .86; } 34% { scale: 1.07 .94; } 58% { scale: .97 1.03; } 80% { scale: 1.01 .995; } 100% { scale: 1; }
+    }
+    @keyframes pearl-sweep {
+      0% { translate: 9px 10px; scale: .4; opacity: 0; } 35% { opacity: 1; } 100% { translate: 0 0; scale: 1; opacity: 1; }
+    }
+    @keyframes pearl-flash { 0% { opacity: .6; } 100% { opacity: 0; } }
+    @keyframes pearl-ring { 0% { scale: .9; opacity: .55; } 100% { scale: 2.1; opacity: 0; border-width: .5px; } }
+    @keyframes pearl-spark {
+      0% { scale: .35; opacity: 0; } 15% { opacity: 1; } 100% { scale: 1.35; opacity: 0; }
+    }
+    @keyframes pearl-settle { 0% { scale: .84; } 45% { scale: 1.05; } 100% { scale: 1; } }
 
     /* ---------- Variante 3 · Capsule : la puce entière est la case ---------- */
     .v3 { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -193,13 +250,13 @@
       <section class="lg-card lg-glass" aria-labelledby="v2-titre">
         <span class="demo-tag">Variante 2</span>
         <h2 class="lg-h3" id="v2-titre">Perle</h2>
-        <p class="lg-text">Rond fin ; à la sélection, une perle brillante jaillit avec un petit rebond. Plus ludique.</p>
+        <p class="lg-text">Rond fin ; la perle gonfle sur un ressort, ondule comme une goutte, un reflet la balaie et un éclat s’en échappe. Plus ludique.</p>
         <div class="demo-list v2">
-          <label class="cb"><input class="cb__input" type="checkbox" checked><span class="cb__box"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+          <label class="cb"><input class="cb__input" type="checkbox" checked><span class="cb__box"><span class="pearl__ring"></span><span class="pearl__spark"></span><span class="pearl"><span class="pearl__shine"></span></span><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
             <span class="cb__text"><span class="cb__title">Atelier semis</span><span class="cb__hint">Samedi matin</span></span></label>
-          <label class="cb"><input class="cb__input" type="checkbox"><span class="cb__box"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+          <label class="cb"><input class="cb__input" type="checkbox"><span class="cb__box"><span class="pearl__ring"></span><span class="pearl__spark"></span><span class="pearl"><span class="pearl__shine"></span></span><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
             <span class="cb__text"><span class="cb__title">Atelier taille</span><span class="cb__hint">Dimanche après-midi</span></span></label>
-          <label class="cb"><input class="cb__input" type="checkbox" disabled><span class="cb__box"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+          <label class="cb"><input class="cb__input" type="checkbox" disabled><span class="cb__box"><span class="pearl__ring"></span><span class="pearl__spark"></span><span class="pearl"><span class="pearl__shine"></span></span><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
             <span class="cb__text"><span class="cb__title">Atelier complet</span><span class="cb__hint">État désactivé</span></span></label>
         </div>
       </section>
@@ -262,6 +319,17 @@
       if (t) document.documentElement.dataset.theme = t; else delete document.documentElement.dataset.theme;
       for (const o of document.querySelectorAll('[data-set-theme]')) o.setAttribute('aria-pressed', o === b);
       dispatchEvent(new Event('load'));
+    });
+    // Perle : ressort calculé par le moteur, et animations ponctuelles rejouées à chaque changement.
+    addEventListener('DOMContentLoaded', () => {
+      const list = document.querySelector('.v2');
+      const ez = window.LiquidGlass?.springEasing(1000, 30); // ~0,43 s, rebond d'environ 16 %
+      if (ez) { list.style.setProperty('--pearl-spring', ez.easing); list.style.setProperty('--pearl-dur', ez.duration + 'ms'); }
+      list.addEventListener('change', e => {
+        const cb = e.target.closest('.cb');
+        cb.classList.remove('is-on', 'is-off'); void cb.offsetWidth;
+        cb.classList.add(e.target.checked ? 'is-on' : 'is-off');
+      });
     });
   </script>
 </body>
