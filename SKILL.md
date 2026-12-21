@@ -1,6 +1,6 @@
 ---
 name: "liquid-glass-ui"
-description: "Créer un site en vrai Liquid Glass façon Apple à partir de douze gabarits figés (Vitrine, Application, Texte, Contact, Connexion avec code, Galerie, Articles, Tarifs, FAQ, Libre à blocs au choix, Fenêtre et Confirmation en pop-up plein écran), jusqu'à 10 pages dans le menu : même charte graphique et même disposition pour tous les sites. Réfraction WebGL partout, thème clair/sombre automatique, barre en haut + onglets à icônes en bas sur mobile, ressorts, lisibilité à la demande, mise en page sans chevauchement, une même action jamais deux fois sur une page."
+description: "Créer un site en vrai Liquid Glass façon Apple à partir de douze gabarits figés (Vitrine, Application, Texte, Contact, Connexion avec code, Galerie, Articles, Tarifs, FAQ, Libre à blocs au choix, Fenêtre et Confirmation en pop-up plein écran), jusqu'à 10 pages dans le menu : même charte graphique et même disposition pour tous les sites. Réfraction WebGL avec repli translucide, thème clair/sombre automatique, barre en haut + onglets à icônes en bas sur mobile, ressorts, lisibilité à la demande, mise en page sans chevauchement, une même action jamais deux fois sur une page."
 ---
 
 # Liquid Glass UI : kit figé
@@ -27,6 +27,14 @@ description: "Créer un site en vrai Liquid Glass façon Apple à partir de douz
 - `liquid-glass-fonts.css` : polices Outfit et Figtree intégrées (WOFF2 en data-URI, licence SIL OFL 1.1). **Figé.**
 - `images/` : images d'exemple (logo, icône, avatar, image), à remplacer.
 - `verifier.py` : vérifie qu'une page respecte son gabarit à l'identique et qu'aucune action n'y apparaît deux fois.
+
+## Avant de choisir les pages
+
+Déduire de la demande le public, sa tâche principale et ce qui lui permettra de savoir qu’il a réussi. Poser une question seulement si une information manquante change le parcours. Pour chaque page, identifier la question du visiteur, la réponse à donner dès le premier écran et la destination de l’action principale, si elle existe.
+
+- **Vitrine** — Nommer l’offre et son bénéfice concret. Pour des ateliers de jardinage, préférer « Apprenez à cultiver sur votre balcon » et « Voir les ateliers » à « Bienvenue » et « Découvrir ». Le bouton doit mener à la liste annoncée. Ne jamais inventer de prix, de chiffres ou de témoignages.
+- **Navigation** — Placer les tâches fréquentes dans les cinq premières positions pour qu’elles restent accessibles avant « Plus ». Si la page courante est masquée, vérifier qu’on la repère dans la feuille. Garder les mêmes mots dans le menu, les liens et les titres.
+- **Libre** — Ordonner les blocs selon les questions du visiteur. Pour une offre, présenter le résultat attendu, les conditions, puis l’étape suivante. Omettre les blocs sans contenu utile.
 
 ## Procédure (toujours la même)
 1. **Choisir le gabarit de chaque page** :
@@ -55,7 +63,7 @@ description: "Créer un site en vrai Liquid Glass façon Apple à partir de douz
    - seule balise ajoutable : dans un paragraphe courant (`p.lg-prose` : pages « Texte », « FAQ », « Fenêtre » et blocs « Libre »), des liens `<a href>`, `<strong>`, `<em>` et `<br>`, sans `class` ni `style` ;
    - en respectant l'unicité des actions (voir « Une action, une seule fois par page ») ;
 4. **Ne rien changer d'autre** (hors choix des blocs d'une page « Libre ») : aucune balise, classe, attribut `style`, `<style>`, `<script>`, police, couleur, taille, section, ordre, ni CSS ou JS en plus. Une section du gabarit dont le site n'a pas besoin garde quand même sa place : lui donner un contenu pertinent.
-5. **Vérifier** : `python3 <dossier du skill>/verifier.py <dossier du site>/*.html` doit afficher « Conforme au gabarit. ». Il contrôle la structure, les fichiers figés, les longueurs maximales des textes, le nombre de liens du menu (10 au plus), l'icône de chaque lien du menu, la présence des images locales, l'unicité des actions de chaque page et, entre les pages d'un même dossier, la même barre et le même pied de page. Toujours passer toutes les pages en une seule commande. Sinon, corriger (raccourcir un texte plutôt que toucher au CSS) jusqu'à ce que ce soit le cas.
+5. **Vérifier** : `python3 <dossier du skill>/verifier.py --livraison <dossier du site>/*.html` doit afficher « Conforme au gabarit. ». Il contrôle la structure, les fichiers figés, les longueurs maximales des textes, le nombre de liens du menu (10 au plus), l'icône de chaque lien du menu, la présence des images locales, l'unicité des actions de chaque page et, entre les pages d'un même dossier, la même barre et le même pied de page. Le mode livraison refuse les liens vides ou « # » et vérifie les pages HTML relatives et leurs ancres. Tester séparément les URL externes, chemins absolus et téléchargements. Toujours passer toutes les pages en une seule commande. Sinon, corriger (raccourcir un texte plutôt que toucher au CSS) jusqu'à ce que ce soit le cas.
 6. **Contrôler les deux écrans** dans un navigateur (voir « Contrôle avant livraison »).
 
 Si l'utilisateur demande un changement de charte, de disposition ou un bloc qui n'existe pas : expliquer que le skill impose une charte unique, et proposer de modifier le kit lui-même (les fichiers du skill), ce qui changera tous les futurs sites.
@@ -129,7 +137,7 @@ Chorégraphie figée, entièrement dans le moteur :
 1. Un seul champ invisible (clavier numérique, remplissage automatique du code reçu par SMS) au-dessus de 4 cases de verre ; chaque chiffre apparaît avec un petit rebond, un curseur clignote dans la case active.
 2. Au 4e chiffre, les cases glissent en carré 2×2 (ressort), puis 4 barres se dessinent l'une après l'autre entre les cases (haut gauche→droite, droite haut→bas, bas droite→gauche, gauche bas→haut).
 3. Code accepté : cases et barres passent au vert, les cases convergent au centre et disparaissent, une case-coche apparaît en ressort avec la coche qui se dessine, un anneau qui s'étend et des particules. Titre, phrase d'état et boutons changent en fondu croisé (aucun texte remplacé d'un coup, aucune hauteur qui change).
-4. Code refusé : les cases reviennent en ligne, petite secousse, « Code incorrect », champ vidé.
+4. Réponse 400, 401, 403 ou 422 — code refusé avec secousse. Réponse 429 — attendre avant de réessayer. Autre échec, réseau coupé ou délai de 15 s dépassé — vérification indisponible. Dans chaque cas, les cases reviennent en ligne, le champ se vide et reprend le focus. Confirmer cette convention avec le service utilisé.
 - `action="#"` (gabarit tel quel) : **démonstration**, tout code est accepté, la mention « Mode démo » et le bouton « Rejouer » (séquence inversée en douceur) sont visibles. Avec une vraie adresse dans `action`, le code est envoyé au serveur, le résultat dépend de sa réponse (2xx = accepté), et la mention démo et « Rejouer » disparaissent.
 - La vérification réelle d'un code se fait toujours côté serveur, jamais dans la page.
 
@@ -177,7 +185,7 @@ Un écran tactile large (860 px et plus) a la disposition « ordinateur » avec 
 - **Fond** : un paysage fictif plein écran, dessiné par le moteur (aucune image à charger), le même sur tous les sites : **un ciel** avec soleil et nuages en thème clair, **une ville la nuit** (lune, étoiles, immeubles aux fenêtres éclairées) en thème sombre. Réglage `--lg-scene` dans `liquid-glass.css`. Jamais de barres, rayures ou rubans en travers, ni de texte ou de lettres dans le fond.
 
 ## Moteur Liquid Glass (dans `liquid-glass.js`, rien à écrire)
-- Un canvas WebGL plein écran dessine le fond et toutes les surfaces `.lg-glass` en une passe. WebGL 1 existe sur Chrome, Edge, Safari (macOS, iOS), Firefox et Android : vraie réfraction partout.
+- Un canvas WebGL plein écran dessine le fond et toutes les surfaces `.lg-glass` en une passe. WebGL 1 existe sur Chrome, Edge, Safari (macOS, iOS), Firefox et Android : réfraction lorsque le contexte WebGL est disponible.
 - Par surface : **réfraction convexe** dans le biseau (effet loupe, bords courbés), **aberration chromatique** sur les zones de forte courbure, **liseré** fin et asymétrique qui suit la lumière (curseur sur ordinateur, défilement sur tactile), **ombre portée** douce.
 - Réglages figés par type de surface (barre, tiroir, onglets du bas et leur feuille, panneaux, cartes, indicateurs, bouton de verre, fenêtre plein écran) dans `PRESETS` ; leurs rayons sont égaux aux `border-radius` du CSS.
 - Seules les surfaces visibles à l'écran comptent (au moins 13 en même temps sur la plupart des appareils) ; la barre, les onglets, le tiroir et la feuille des onglets passent toujours au-dessus, et la fenêtre plein écran au-dessus de tout.
@@ -215,7 +223,7 @@ Lien « Aller au contenu », repères (`header`, `nav`, `main`, `footer`), focus
 Un dossier : `index.html` (et autres pages éventuelles), `liquid-glass.css`, `liquid-glass.js`, `liquid-glass-fonts.css`, `images/`. Le site s'ouvre directement dans un navigateur, sans serveur, installation ni connexion.
 
 ## Contrôle avant livraison (les deux écrans)
-Partout (chaque page) : `verifier.py` conforme, aucune erreur console, `LiquidGlass.refraction === true`, `LiquidGlass.guard()` renvoie `[]`, images toutes affichées, thème clair **et** sombre.
+Partout (chaque page) : `verifier.py` conforme, aucune erreur console, `LiquidGlass.guard()` renvoie `[]`, images toutes affichées, thème clair **et** sombre.
 
 **Ordinateur** (1024 et 1280 px) :
 - barre complète sur une ligne, rien qui dépasse ;
@@ -229,6 +237,10 @@ Partout (chaque page) : `verifier.py` conforme, aucune erreur console, `LiquidGl
 - une page défilée jusqu'en bas : les éléments s'effacent au-dessus des onglets, rien ne passe derrière ;
 - une page défilée : les éléments s'effacent en suivant la courbure de la barre, sans bord net ;
 - au repos, 28 px entre la barre et le premier bloc (sauf page Connexion : la carte est centrée verticalement, l'écart est plus grand sur un écran haut) ; aucun défilement horizontal.
+
+**Deux modes de rendu** — Avec WebGL actif, vérifier `LiquidGlass.refraction === true`. Recharger avec WebGL désactivé et vérifier le repli translucide, la lisibilité et l’accès aux mêmes actions. Consigner séparément les résultats. Un repli réussi ne valide pas la réfraction.
+
+**Parcours** — À 200 % de zoom, puis au clavier seul, rejoindre l’action principale et vérifier sa destination. Tester les onglets avec 5, 6 et 7 pages lors des changements du kit. Avec mouvement réduit, vérifier que les états restent compréhensibles sans animation. Simuler les erreurs de connexion et la reprise sans envoyer de données réelles. Pour le contact, vérifier que les champs restent remplis après échec.
 
 **Pages particulières** : formulaire de contact (champ vide refusé, message selon la destination), écran de code (saisie de 4 chiffres, animation jusqu'à la coche en 3 s au plus, « Rejouer » en démo), fenêtre plein écran (ouverte à l'arrivée et bord à bord à toutes les largeurs, fermée par la croix et Échap, rouverte par le bouton de la page, `LiquidGlass.guard()` vide ouverte et fermée).
 

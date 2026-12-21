@@ -32,8 +32,12 @@ Demandez ensuite à Claude un site « liquid glass ». Les instructions complèt
 ## Vérifier un site
 
 ```bash
-python3 ~/.claude/skills/liquid-glass-ui/verifier.py mon-site/*.html
+python3 ~/.claude/skills/liquid-glass-ui/verifier.py --livraison mon-site/*.html
 ```
+
+Le mode `--livraison` vérifie aussi les liens vides, les pages HTML relatives et leurs ancres dans les fichiers fournis. Sans cette option, les gabarits en cours de rédaction peuvent garder des liens provisoires. Les liens externes restent à tester manuellement.
+
+Les requêtes de contact et de connexion expirent après 15 s. Pour mettre à jour un site existant, recopier le moteur et reporter les états `limited` et `unavailable` du gabarit Connexion. Les réponses 400, 401, 403 et 422 indiquent un refus, 429 demande de patienter et les autres échecs signalent une indisponibilité.
 
 Auto-test du vérificateur : `python3 verifier.py --self-test`.
 
@@ -46,3 +50,11 @@ Des sites de test de 10 et 6 pages passent dans Chrome (6 largeurs, animations c
 Code : [MIT](LICENSE). Polices Outfit et Figtree : [SIL Open Font License 1.1](OFL.txt).
 
 Projet indépendant, sans lien avec Apple.
+
+## Test de connexion
+
+Avec Playwright pour Python et Chromium installés, lancer `python3 tests/connexion.py` depuis la racine. Le test simule les réponses HTTP et la perte du réseau à 320 px, avec mouvement réduit, sans contacter de serveur réel.
+
+## Ressources de conception
+
+Les consignes de contenu, de navigation, de gestion des erreurs et de contrôle s’inspirent de [StoryBrand](https://github.com/wondelai/skills/tree/main/storybrand-messaging), [iOS HIG Design](https://github.com/wondelai/skills/tree/main/ios-hig-design), [Microinteractions](https://github.com/wondelai/skills/tree/main/microinteractions) et [UX Heuristics](https://github.com/wondelai/skills/tree/main/ux-heuristics). Le kit fonctionne sans installer ces skills.
