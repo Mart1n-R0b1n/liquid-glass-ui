@@ -728,9 +728,22 @@ void main(){
       swap.classList.add('lg-swapped');
     }
   }
-  const post = async (action, body) => { // true seulement si le serveur répond 2xx
-    try { return (await fetch(action, { method: 'POST', body, headers: { Accept: 'application/json' } })).ok; } catch { return false; }
-  };
+  async function post(action, body) {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 15000);
+    try {
+      const response = await fetch(action, {
+        method: 'POST', body, headers: { Accept: 'application/json' }, signal: controller.signal
+      });
+      if (response.ok) return 'done';
+      if (response.status === 429) return 'limited';
+      return [400, 401, 403, 422].includes(response.status) ? 'error' : 'unavailable';
+    } catch {
+      return 'unavailable';
+    } finally {
+      clearTimeout(timeout);
+    }
+  }
 
   function mountForms() {
     for (const form of document.querySelectorAll('.lg-form')) form.addEventListener('submit', async e => {
@@ -743,9 +756,9 @@ void main(){
       }
       if (action === '#') return show(form, 'unset'); // pas de destinataire : ne jamais faire croire à un envoi
       btn.disabled = true; show(form, 'busy');
-      const ok = await post(action, data);
-      btn.disabled = false; show(form, ok ? 'done' : 'error');
-      if (ok) form.reset();
+      const result = await post(action, data);
+      btn.disabled = false; show(form, result === 'done' ? 'done' : 'error');
+      if (result === 'done') form.reset();
     });
   }
 
@@ -796,13 +809,14 @@ void main(){
 
       async function run() {
         busy = true; input.readOnly = true; paint(); show(root, 'busy');
-        const answer = demo ? Promise.resolve(true) : post(action, new FormData(form));
+        const answer = demo ? Promise.resolve('done') : post(action, new FormData(form));
         geometry();
         await wait(120); await move(0, 1);
         for (const b of bars) await draw(b, 0, 1);
-        if (!await answer) {
-          show(root, 'error'); await reset();
-          await spring(14, 0, { stiffness: 900, damping: 30 }, x => { stage.style.translate = `${x}px 0`; });
+        const result = await answer;
+        if (result !== 'done') {
+          show(root, result); await reset();
+          if (result === 'error') await spring(14, 0, { stiffness: 900, damping: 30 }, x => { stage.style.translate = `${x}px 0`; });
           stage.style.translate = ''; busy = false; input.readOnly = false; input.value = ''; input.focus({ preventScroll: true }); paint();
           return;
         }

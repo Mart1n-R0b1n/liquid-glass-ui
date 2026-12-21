@@ -8,7 +8,7 @@ Chaque lien du menu porte data-icon, une icône du jeu ICONS de liquid-glass.js 
 Les pages d'un même dossier doivent avoir la même barre (donc le même menu) et le même pied de page. liquid-glass.css, liquid-glass.js et liquid-glass-fonts.css doivent être des copies exactes.
 Une même action (lien ou bouton de même libellé et de même cible) n'apparaît qu'une fois par page.
 
-Usage :  python3 verifier.py site/index.html [autre.html …]
+Usage :  python3 verifier.py [--livraison] site/index.html [autre.html …]
          python3 verifier.py --self-test
 Code de sortie 0 = conforme, 1 = non conforme.
 """
@@ -236,6 +236,36 @@ def check_unique(page, tree):
             for k, n in count.items() if n > 1]
 
 
+def check_links(pages):
+    """Contrôle hors ligne des liens relatifs entre les pages livrées."""
+    trees = {pathlib.Path(p).resolve(): Tree(pathlib.Path(p).read_text(encoding='utf-8')) for p in pages}
+    ids = {p: {n.full.get('id') for n in walk(t.root)} for p, t in trees.items()}
+    errors = []
+    for page, tree in trees.items():
+        for node in walk(tree.root):
+            if node.tag != 'a':
+                continue
+            href = node.full.get('href', '').strip()
+            if href in ('', '#'):
+                errors.append(f'{page}: lien sans destination « {label(node)} »')
+                continue
+            try:
+                url = urlsplit(href)
+            except ValueError:
+                errors.append(f'{page}: lien invalide {href}')
+                continue
+            if url.scheme or url.netloc or url.path.startswith('/'):
+                continue
+            target = (page.parent / unquote(url.path)).resolve() if url.path else page
+            if target.suffix.lower() not in ('.html', '.htm'):
+                continue
+            if target not in trees:
+                errors.append(f'{page}: page absente de la livraison {href}')
+            elif url.fragment and unquote(url.fragment) not in ids[target]:
+                errors.append(f'{page}: ancre introuvable {href}')
+    return errors
+
+
 def check_all(pages):
     return [e for page in pages for e in check(page)] + check_site(pages)
 
@@ -415,6 +445,14 @@ def self_test():
             passed = not problems
             ok &= passed == expect
             print(('OK    ' if passed == expect else 'ECHEC ') + label + ('' if passed == expect else f' : {problems[:1]}'))
+        p = d / "liens.html"
+        (d / "index.html").write_text('<section id="services"></section>', encoding="utf-8")
+        for href, expected in [('index.html#services', True), ('#', False), ('absent.html', False),
+                               ('index.html#absent', False), ('https://example.org', True)]:
+            p.write_text(f'<a href="{href}">Voir</a>', encoding='utf-8')
+            valid = not check_links([p, d / 'index.html'])
+            ok &= valid == expected
+            print(('OK    ' if valid == expected else 'ECHEC ') + 'lien ' + href)
         (d / 'liquid-glass.js').write_text('// modifié', encoding='utf-8')
         p.write_text((SKILL / 'gabarits' / 'vitrine.html').read_text(encoding='utf-8'), encoding='utf-8')
         modified = bool(check(p))
@@ -426,8 +464,14 @@ def self_test():
 if __name__ == '__main__':
     if sys.argv[1:] == ['--self-test']:
         sys.exit(0 if self_test() else 1)
-    if not sys.argv[1:]:
+    args = sys.argv[1:]
+    delivery = args[:1] == ['--livraison']
+    if delivery:
+        args = args[1:]
+    if not args:
         sys.exit(__doc__)
-    problems = check_all(sys.argv[1:])
+    problems = check_all(args)
+    if delivery:
+        problems.extend(check_links(args))
     print('\n\n'.join(problems) if problems else 'Conforme au gabarit.')
     sys.exit(1 if problems else 0)
