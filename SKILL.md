@@ -1,6 +1,6 @@
 ---
 name: "liquid-glass-ui"
-description: "Créer un site en vrai Liquid Glass façon Apple à partir de douze gabarits figés (Vitrine, Application, Texte, Contact, Connexion avec code, Galerie, Articles, Tarifs, FAQ, Libre à blocs au choix, Fenêtre et Confirmation en pop-up plein écran), jusqu'à 10 pages dans le menu : même charte graphique et même disposition pour tous les sites. Réfraction WebGL avec repli translucide, thème clair/sombre automatique, barre en haut + onglets à icônes en bas sur mobile, ressorts, lisibilité à la demande, mise en page sans chevauchement, une même action jamais deux fois sur une page."
+description: "Créer un site en vrai Liquid Glass façon Apple à partir de treize gabarits figés (Vitrine, Application, Texte, Contact, Connexion avec code, Galerie, Articles, Tarifs, FAQ, Libre à blocs au choix, Calendrier jour/semaine/mois, Fenêtre et Confirmation en pop-up plein écran), jusqu'à 10 pages dans le menu : même charte graphique et même disposition pour tous les sites. Réfraction WebGL avec repli translucide, thème clair/sombre automatique, barre en haut + onglets à icônes en bas sur mobile, ressorts, lisibilité à la demande, mise en page sans chevauchement, une même action jamais deux fois sur une page."
 ---
 
 # Liquid Glass UI : kit figé
@@ -20,6 +20,7 @@ description: "Créer un site en vrai Liquid Glass façon Apple à partir de douz
 - `gabarits/tarifs.html` : formules côte à côte (nom, prix, avantages, bouton).
 - `gabarits/faq.html` : questions et réponses, toutes visibles.
 - `gabarits/libre.html` : page propre au site, composée avec les blocs du kit.
+- `gabarits/calendrier.html` : agenda façon Google Agenda (vues Jour, Semaine, Mois, ligne de l'heure actuelle, une couleur par calendrier).
 - `gabarits/fenetre.html` : pop-up plein écran de contenu (annonce, détail, information importante) au-dessus d'une page courte.
 - `gabarits/confirmation.html` : pop-up plein écran de confirmation (une question, une action) au-dessus d'une page courte.
 - `liquid-glass.css` : charte graphique complète (couleurs claires et sombres, polices, tailles, espacements, composants, points de rupture). **Figé.**
@@ -44,6 +45,7 @@ Déduire de la demande le public, sa tâche principale et ce qui lui permettra d
    - « Contact » pour la page de contact ;
    - « Connexion » pour la saisie d'un code reçu (vérification, connexion en deux étapes) ;
    - « Galerie », « Articles », « Tarifs », « FAQ » pour les pages de ces types ;
+   - « Calendrier » pour un agenda (rendez-vous, cours, événements) ;
    - « Fenêtre » ou « Confirmation » pour un pop-up plein écran (voir « Fenêtres plein écran ») ;
    - « Libre » pour toute autre page (voir « Page libre »). Préférer un gabarit dédié quand il convient.
    - Un gabarit peut servir à plusieurs pages d'un même site. Chaque article d'une liste est une page « Texte ».
@@ -59,7 +61,7 @@ Déduire de la demande le public, sa tâche principale et ce qui lui permettra d
    - l'icône de chaque lien du menu, **obligatoire** : `data-icon` (voir « Menu et pages ») ;
    - les destinations des liens (`href`), l'`action` des formulaires, le `placeholder` du champ de recherche, `lang` de la page ;
    - l'état de départ : `aria-current="page"` sur le lien de menu de la page affichée (sur chaque page d'un site à plusieurs pages), `aria-pressed="true"` sur la ligne sélectionnée au départ (une seule) ;
-   - le nombre d'éléments marqués `data-repeat` (liens du menu, cartes, avantages, indicateurs, lignes, propriétés, visuels, articles, formules, questions, liens du pied de page) : dupliquer ou retirer un élément en gardant exactement sa structure. Au moins un élément par liste.
+   - le nombre d'éléments marqués `data-repeat` (liens du menu, cartes, avantages, indicateurs, lignes, propriétés, boutons d'une liste d'actions, visuels, articles, formules, questions, cases et jours du calendrier, liens du pied de page) : dupliquer ou retirer un élément en gardant exactement sa structure. Au moins un élément par liste, sauf `data-repeat="0"` (événements du calendrier, ligne de l'heure actuelle) : de 0 à autant que voulu ;
    - seule balise ajoutable : dans un paragraphe courant (`p.lg-prose` : pages « Texte », « FAQ », « Fenêtre » et blocs « Libre »), des liens `<a href>`, `<strong>`, `<em>` et `<br>`, sans `class` ni `style` ;
    - en respectant l'unicité des actions (voir « Une action, une seule fois par page ») ;
 4. **Ne rien changer d'autre** (hors choix des blocs d'une page « Libre ») : aucune balise, classe, attribut `style`, `<style>`, `<script>`, police, couleur, taille, section, ordre, ni CSS ou JS en plus. Une section du gabarit dont le site n'a pas besoin garde quand même sa place : lui donner un contenu pertinent.
@@ -89,6 +91,17 @@ En pratique :
 
 Ne comptent pas : les copies faites par le moteur (tiroir, onglets du bas, panneau « Plus », feuille « ⋯ »), qui reprennent le menu écrit une seule fois ; deux actions de même libellé vers des cibles différentes, ou de même cible avec des libellés différents. `verifier.py` signale chaque doublon (« action en double ») : changer le libellé ou la cible, ou retirer le doublon.
 
+## Boutons répétables (listes d'actions)
+Le panneau de détail du gabarit Application et la carte « Prochain événement » (bloc de la page Libre) ont une **liste d'actions** (`.lg-actions--list`) : **1 à 3 boutons** identiques marqués `data-repeat`. Pour ajouter un bouton, copier une ligne et changer son libellé ; pour en retirer un, supprimer la ligne. Le premier est l'action principale (couleur d'accent), les suivants sont secondaires. Chaque bouton a un libellé différent (règle d'unicité). `verifier.py` refuse une liste vide ou de plus de 3 boutons.
+
+## Calendrier (gabarit « Calendrier »)
+Un panneau de verre : barre (titre de la période, ‹ Aujourd’hui ›, boutons de vue Jour / Semaine / Mois), puis les trois vues ; une seule est visible.
+- **Jour et Semaine** : une colonne d'heures (0 h à 23 h) et une colonne par jour (`style="--n:1"` ou `"--n:7"` sur la vue), la ligne « Journée » pour les événements sur la journée entière, puis la grille en quarts d'heure (96 lignes). Un événement est placé par son attribut `style` : `grid-column` (2 = premier jour), `grid-row` (ligne de début / de fin : `heure × 4 + minutes ÷ 15 + 1`), `--c` (couleur de son calendrier). Deux événements qui se chevauchent se partagent la largeur : `--k` (combien) et `--i` (rang, à partir de 0). La ligne rouge `.lg-cal__now` se place de la même façon, seulement le jour affiché qui est aujourd'hui.
+- **Mois** : 7 jours de la semaine puis 42 cases (6 semaines) ; `aria-current="date"` sur aujourd'hui, `data-out` sur les jours d'un autre mois ; dans chaque case, une puce par événement (`--c`), trois au plus conseillées.
+- Dans `style`, rien d'autre que ces propriétés (`verifier.py` le contrôle). Événements, puces et ligne de l'heure actuelle sont facultatifs (`data-repeat="0"`).
+- Moteur (rien à écrire) : le bouton de vue pressé (`aria-pressed="true"`, état de départ) montre sa vue (`aria-controls`), le titre change (états `.lg-swap` nommés par l'id de la vue) et la grille défile jusqu'à l'heure actuelle (sinon le premier événement, sinon 8 h). Aucune animation continue : la ligne de l'heure est posée au chargement.
+- ‹, › et « Aujourd’hui » ne changent pas de période dans le kit : comme la liste du gabarit Application, relier de vraies données demande du code hors kit (le dire).
+
 ## Fenêtres plein écran (gabarits « Fenêtre » et « Confirmation »)
 Un pop-up qui **occupe tout l'écran** : une seule surface de verre, du haut au bas de l'écran (marges et zones sûres comprises), sur ordinateur comme sur mobile.
 - **« Fenêtre »** : en-tête (étiquette, titre, croix) → contenu qui défile (image 21:9, 16:10 sur mobile ; intertitres et paragraphes répétables ; liste de propriétés) → pied avec **une** action. Pour une annonce, une nouveauté, le détail d'un élément, une information à lire avant de continuer.
@@ -100,7 +113,7 @@ Un pop-up qui **occupe tout l'écran** : une seule surface de verre, du haut au 
 ## Page libre
 `gabarits/libre.html` contient un exemplaire de chaque bloc. Dans `<main>` :
 1. **en premier**, le titre de page, ou à sa place le bloc d'accueil de `gabarits/vitrine.html` (`section.lg-hero`) copié tel quel ;
-2. puis **les blocs voulus**, dans l'ordre et le nombre voulus : cartes, image + texte, galerie, articles, formules, questions, texte, indicateurs, appel à l'action ;
+2. puis **les blocs voulus**, dans l'ordre et le nombre voulus : cartes, image + texte, galerie, articles, formules, questions, texte, indicateurs, prochain événement (ligne condensée + 1 à 3 boutons), appel à l'action ;
 3. **en dernier**, le pied de page.
 
 Chaque bloc est copié en entier : on n'y change que textes, images, liens et nombre d'éléments `data-repeat`. Pas d'`id`, de classe ou de balise en plus, pas de bloc inventé ni de mélange de deux blocs.
@@ -119,6 +132,7 @@ Pour que tous les sites gardent la même mise en page, chaque texte a une longue
 | Ligne de liste : titre / détail | 40 / 48 | Badge | 14 |
 | Prix d'une formule (valeur d'indicateur) | 12 | Question de la FAQ (titre de carte) | 48 |
 | Pied de page : nom / mentions | 32 / 120 | Libellé de champ | 32 |
+| Calendrier : titre de période / bouton de vue | 32 / 14 | Calendrier : titre d'événement / horaire | 40 / 24 |
 
 Pour un titre ou une phrase à plusieurs états (`data-state`, pages Connexion et Contact), la limite s'applique à chaque état séparément.
 
@@ -177,6 +191,7 @@ Un écran tactile large (860 px et plus) a la disposition « ordinateur » avec 
 - **Gabarit Articles** : barre → en-tête → une carte par article, image à gauche et texte à droite (l'un sous l'autre sous 860 px) → pied de page.
 - **Gabarit FAQ** : barre → en-tête → une carte par question → pied de page.
 - **Gabarit Libre** : barre → en-tête ou bloc d'accueil → blocs au choix → pied de page.
+- **Gabarit Calendrier** : barre → panneau du calendrier (barre de période, vue Jour, Semaine ou Mois) → pied de page.
 - **Gabarits Fenêtre, Confirmation** : barre → panneau (titre, phrase, bouton qui rouvre) → pied de page, puis la fenêtre plein écran au-dessus de tout (voir « Fenêtres plein écran »).
 - **Zone de contenu** : elle défile sous la barre, jamais derrière (rien ne passe sous le verre de la barre). Sur mobile (< 860 px), pas de coupure nette : les éléments qui montent s'effacent en fondu (24 px) en suivant la courbure du bas de la barre, texte et images (masque CSS) comme surfaces de verre (shader). La disposition au repos est inchangée.
 - **Tout texte est posé sur du verre** (barre, panneaux, cartes, en-têtes de section, pied de page) : la lisibilité automatique s'applique donc à tous les textes. Seules les images sont posées directement sur le fond.
@@ -187,7 +202,7 @@ Un écran tactile large (860 px et plus) a la disposition « ordinateur » avec 
 ## Moteur Liquid Glass (dans `liquid-glass.js`, rien à écrire)
 - Un canvas WebGL plein écran dessine le fond et toutes les surfaces `.lg-glass` en une passe. WebGL 1 existe sur Chrome, Edge, Safari (macOS, iOS), Firefox et Android : réfraction lorsque le contexte WebGL est disponible.
 - Par surface : **réfraction convexe** dans le biseau (effet loupe, bords courbés), **aberration chromatique** sur les zones de forte courbure, **liseré** fin et asymétrique qui suit la lumière (curseur sur ordinateur, défilement sur tactile), **ombre portée** douce.
-- Réglages figés par type de surface (barre, tiroir, onglets du bas et leur feuille, panneaux, cartes, indicateurs, bouton de verre, fenêtre plein écran) dans `PRESETS` ; leurs rayons sont égaux aux `border-radius` du CSS.
+- Réglages figés par type de surface (barre, tiroir, onglets du bas et leur feuille, panneaux, calendrier, cartes, indicateurs, bouton de verre, fenêtre plein écran) dans `PRESETS` ; leurs rayons sont égaux aux `border-radius` du CSS.
 - Seules les surfaces visibles à l'écran comptent (au moins 13 en même temps sur la plupart des appareils) ; la barre, les onglets, le tiroir et la feuille des onglets passent toujours au-dessus, et la fenêtre plein écran au-dessus de tout.
 - Repli translucide (sans réfraction) seulement si WebGL est absent ou perdu, ou pour les surfaces en trop au-delà de la limite ; retour automatique. Dans ce repli, le flou CSS n'apparaît que si la lisibilité l'exige.
 - Interdit : `backdrop-filter: blur()` seul, `backdrop-filter: url()`, faux verre en `rgba` + bordure, `ease`/`ease-in-out` sur les transformations.
@@ -252,6 +267,6 @@ Si un point ne peut pas être contrôlé (pas de navigateur, pas de téléphone 
 - « Identique » veut dire même charte et même disposition. Des textes plus longs changent les retours à la ligne et peuvent faire passer la barre en tiroir plus tôt.
 - Les polices intégrées couvrent les alphabets latins ; un texte en grec, cyrillique, arabe, etc. s'affiche avec la police du système.
 - Le verre ne réfracte que le fond du moteur, pas les images de la page.
-- Le kit a douze gabarits. Pour un besoin que les blocs ne couvrent pas (panier, inscription avec mot de passe, carte, vidéo…), le dire et proposer d'ajouter un gabarit ou un bloc figé au kit.
+- Le kit a treize gabarits. Pour un besoin que les blocs ne couvrent pas (panier, inscription avec mot de passe, carte, vidéo…), le dire et proposer d'ajouter un gabarit ou un bloc figé au kit.
 - La FAQ ne se replie pas, la galerie n'agrandit pas les images, les listes ne filtrent pas.
 - Une fenêtre plein écran est propre à sa page et s'ouvre à l'arrivée : on y accède par un lien vers cette page (pas d'ouverture depuis une autre page sans la recharger). Une seule fenêtre par page.

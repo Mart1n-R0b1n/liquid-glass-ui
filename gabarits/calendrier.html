@@ -1,0 +1,208 @@
+<!doctype html>
+<!-- GABARIT CALENDRIER (figé). On ne change QUE : les textes, les attributs src/alt des images,
+     les href des liens, title/description, le nombre de répétitions des éléments data-repeat
+     (data-repeat="0" : de 0 à n, pour les événements et la ligne de l'heure actuelle), aria-pressed / aria-current / data-out,
+     et dans l'attribut style des événements : grid-column, grid-row, --c, --n, --i, --k. -->
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <title>Nom de l'application — calendrier</title>
+  <meta name="description" content="Une phrase qui présente l'application.">
+  <link rel="stylesheet" href="liquid-glass-fonts.css">
+  <link rel="stylesheet" href="liquid-glass.css">
+  <script src="liquid-glass.js" defer></script>
+</head>
+<body data-lg-template="calendrier">
+  <a class="lg-skip" href="#contenu">Aller au contenu</a>
+
+  <header class="lg-topbar lg-glass" data-no-overlap>
+    <a class="lg-brand" href="index.html">
+      <img class="lg-brand__logo" src="images/logo.svg" alt="">
+      <span class="lg-brand__name">Nom du site</span>
+    </a>
+    <nav class="lg-nav" aria-label="Navigation principale">
+      <ul class="lg-nav__list">
+        <li data-repeat><a class="lg-nav__link" data-icon="accueil" href="index.html">Accueil</a></li>
+        <li data-repeat><a class="lg-nav__link" data-icon="services" href="index.html#services">Services</a></li>
+        <li data-repeat><a class="lg-nav__link" data-icon="apropos" href="index.html#apropos">À propos</a></li>
+        <li data-repeat><a class="lg-nav__link" data-icon="contact" href="contact.html">Contact</a></li>
+      </ul>
+    </nav>
+    <a class="lg-btn lg-btn--primary lg-topbar__cta" href="contact.html">Action principale</a>
+    <button class="lg-menu-btn" type="button" aria-expanded="false" aria-controls="lg-drawer" aria-label="Ouvrir le menu" data-open-label="Ouvrir le menu" data-close-label="Fermer le menu" data-nav-label="Menu" data-more-label="Plus"><span></span><span></span></button>
+  </header>
+  <div class="lg-drawer lg-glass" id="lg-drawer" data-overlap-ok></div>
+
+  <main class="lg-main lg-app" id="contenu" data-lg-scroll>
+    <section class="lg-cal lg-glass" aria-labelledby="lg-cal-title">
+      <div class="lg-cal__bar" data-no-overlap>
+        <h1 class="lg-cal__title lg-swap" id="lg-cal-title"><span data-state="lg-cal-jour">Mardi 22 décembre</span><span data-state="lg-cal-semaine">21 – 27 décembre 2026</span><span data-state="lg-cal-mois">Décembre 2026</span></h1>
+        <div class="lg-cal__nav">
+          <button class="lg-btn lg-cal__btn" type="button" aria-label="Période précédente">‹</button>
+          <button class="lg-btn lg-cal__btn" type="button">Aujourd’hui</button>
+          <button class="lg-btn lg-cal__btn" type="button" aria-label="Période suivante">›</button>
+        </div>
+        <ul class="lg-cal__views">
+          <li data-repeat><button class="lg-btn lg-cal__btn" type="button" aria-controls="lg-cal-jour" aria-pressed="false">Jour</button></li>
+          <li data-repeat><button class="lg-btn lg-cal__btn" type="button" aria-controls="lg-cal-semaine" aria-pressed="true">Semaine</button></li>
+          <li data-repeat><button class="lg-btn lg-cal__btn" type="button" aria-controls="lg-cal-mois" aria-pressed="false">Mois</button></li>
+        </ul>
+      </div>
+
+      <div class="lg-cal__view" id="lg-cal-jour" style="--n:1">
+        <ul class="lg-cal__days">
+          <li class="lg-cal__corner" aria-hidden="true"></li>
+          <li class="lg-cal__head" data-repeat aria-current="date"><span class="lg-cal__wd">mar.</span><span class="lg-cal__date">22</span></li>
+        </ul>
+        <div class="lg-cal__allday">
+          <p class="lg-cal__label">Journée</p>
+          <p class="lg-cal__ev" data-repeat="0" style="grid-column:2;--c:#7b3fc4"><span class="lg-cal__what">Vacances scolaires</span></p>
+        </div>
+        <div class="lg-cal__grid" tabindex="0" aria-label="Heures de la journée">
+            <span class="lg-cal__hour" data-repeat>0 h</span>
+            <span class="lg-cal__hour" data-repeat>1 h</span>
+            <span class="lg-cal__hour" data-repeat>2 h</span>
+            <span class="lg-cal__hour" data-repeat>3 h</span>
+            <span class="lg-cal__hour" data-repeat>4 h</span>
+            <span class="lg-cal__hour" data-repeat>5 h</span>
+            <span class="lg-cal__hour" data-repeat>6 h</span>
+            <span class="lg-cal__hour" data-repeat>7 h</span>
+            <span class="lg-cal__hour" data-repeat>8 h</span>
+            <span class="lg-cal__hour" data-repeat>9 h</span>
+            <span class="lg-cal__hour" data-repeat>10 h</span>
+            <span class="lg-cal__hour" data-repeat>11 h</span>
+            <span class="lg-cal__hour" data-repeat>12 h</span>
+            <span class="lg-cal__hour" data-repeat>13 h</span>
+            <span class="lg-cal__hour" data-repeat>14 h</span>
+            <span class="lg-cal__hour" data-repeat>15 h</span>
+            <span class="lg-cal__hour" data-repeat>16 h</span>
+            <span class="lg-cal__hour" data-repeat>17 h</span>
+            <span class="lg-cal__hour" data-repeat>18 h</span>
+            <span class="lg-cal__hour" data-repeat>19 h</span>
+            <span class="lg-cal__hour" data-repeat>20 h</span>
+            <span class="lg-cal__hour" data-repeat>21 h</span>
+            <span class="lg-cal__hour" data-repeat>22 h</span>
+            <span class="lg-cal__hour" data-repeat>23 h</span>
+            <p class="lg-cal__ev" data-repeat="0" style="grid-column:2;grid-row:57/60;--c:#0b7a50"><span class="lg-cal__what">Dentiste</span><span class="lg-cal__when">14 h – 14 h 45</span></p>
+            <p class="lg-cal__ev" data-repeat="0" style="grid-column:2;grid-row:73/79;--c:#c0392b"><span class="lg-cal__what">Entraînement de foot</span><span class="lg-cal__when">18 h – 19 h 30</span></p>
+            <span class="lg-cal__now" data-repeat="0" aria-hidden="true" style="grid-column:2;grid-row:43"></span>
+        </div>
+      </div>
+
+      <div class="lg-cal__view" id="lg-cal-semaine" style="--n:7">
+        <ul class="lg-cal__days">
+          <li class="lg-cal__corner" aria-hidden="true"></li>
+          <li class="lg-cal__head" data-repeat><span class="lg-cal__wd">lun.</span><span class="lg-cal__date">21</span></li>
+          <li class="lg-cal__head" data-repeat aria-current="date"><span class="lg-cal__wd">mar.</span><span class="lg-cal__date">22</span></li>
+          <li class="lg-cal__head" data-repeat><span class="lg-cal__wd">mer.</span><span class="lg-cal__date">23</span></li>
+          <li class="lg-cal__head" data-repeat><span class="lg-cal__wd">jeu.</span><span class="lg-cal__date">24</span></li>
+          <li class="lg-cal__head" data-repeat><span class="lg-cal__wd">ven.</span><span class="lg-cal__date">25</span></li>
+          <li class="lg-cal__head" data-repeat><span class="lg-cal__wd">sam.</span><span class="lg-cal__date">26</span></li>
+          <li class="lg-cal__head" data-repeat><span class="lg-cal__wd">dim.</span><span class="lg-cal__date">27</span></li>
+        </ul>
+        <div class="lg-cal__allday">
+          <p class="lg-cal__label">Journée</p>
+          <p class="lg-cal__ev" data-repeat="0" style="grid-column:2/9;--c:#7b3fc4"><span class="lg-cal__what">Vacances scolaires</span></p>
+        </div>
+        <div class="lg-cal__grid" tabindex="0" aria-label="Heures de la semaine">
+            <span class="lg-cal__hour" data-repeat>0 h</span>
+            <span class="lg-cal__hour" data-repeat>1 h</span>
+            <span class="lg-cal__hour" data-repeat>2 h</span>
+            <span class="lg-cal__hour" data-repeat>3 h</span>
+            <span class="lg-cal__hour" data-repeat>4 h</span>
+            <span class="lg-cal__hour" data-repeat>5 h</span>
+            <span class="lg-cal__hour" data-repeat>6 h</span>
+            <span class="lg-cal__hour" data-repeat>7 h</span>
+            <span class="lg-cal__hour" data-repeat>8 h</span>
+            <span class="lg-cal__hour" data-repeat>9 h</span>
+            <span class="lg-cal__hour" data-repeat>10 h</span>
+            <span class="lg-cal__hour" data-repeat>11 h</span>
+            <span class="lg-cal__hour" data-repeat>12 h</span>
+            <span class="lg-cal__hour" data-repeat>13 h</span>
+            <span class="lg-cal__hour" data-repeat>14 h</span>
+            <span class="lg-cal__hour" data-repeat>15 h</span>
+            <span class="lg-cal__hour" data-repeat>16 h</span>
+            <span class="lg-cal__hour" data-repeat>17 h</span>
+            <span class="lg-cal__hour" data-repeat>18 h</span>
+            <span class="lg-cal__hour" data-repeat>19 h</span>
+            <span class="lg-cal__hour" data-repeat>20 h</span>
+            <span class="lg-cal__hour" data-repeat>21 h</span>
+            <span class="lg-cal__hour" data-repeat>22 h</span>
+            <span class="lg-cal__hour" data-repeat>23 h</span>
+            <p class="lg-cal__ev" data-repeat="0" style="grid-column:2;grid-row:37/41;--c:#2459e6"><span class="lg-cal__what">Réunion</span><span class="lg-cal__when">9 h – 10 h</span></p>
+            <p class="lg-cal__ev" data-repeat="0" style="grid-column:3;grid-row:57/60;--c:#0b7a50"><span class="lg-cal__what">Dentiste</span><span class="lg-cal__when">14 h – 14 h 45</span></p>
+            <p class="lg-cal__ev" data-repeat="0" style="grid-column:3;grid-row:73/79;--c:#c0392b"><span class="lg-cal__what">Entraînement de foot</span><span class="lg-cal__when">18 h – 19 h 30</span></p>
+            <p class="lg-cal__ev" data-repeat="0" style="grid-column:5;grid-row:49/53;--c:#2459e6;--i:0;--k:2"><span class="lg-cal__what">Déjeuner</span><span class="lg-cal__when">12 h – 13 h</span></p>
+            <p class="lg-cal__ev" data-repeat="0" style="grid-column:5;grid-row:51/55;--c:#7b3fc4;--i:1;--k:2"><span class="lg-cal__what">Appel</span><span class="lg-cal__when">12 h 30 – 13 h 30</span></p>
+            <span class="lg-cal__now" data-repeat="0" aria-hidden="true" style="grid-column:3;grid-row:43"></span>
+        </div>
+      </div>
+
+      <div class="lg-cal__view" id="lg-cal-mois">
+        <ol class="lg-cal__month">
+          <li class="lg-cal__wd" data-repeat>lun.</li>
+          <li class="lg-cal__wd" data-repeat>mar.</li>
+          <li class="lg-cal__wd" data-repeat>mer.</li>
+          <li class="lg-cal__wd" data-repeat>jeu.</li>
+          <li class="lg-cal__wd" data-repeat>ven.</li>
+          <li class="lg-cal__wd" data-repeat>sam.</li>
+          <li class="lg-cal__wd" data-repeat>dim.</li>
+          <li class="lg-cal__cell" data-repeat data-out><span class="lg-cal__num">30</span></li>
+          <li class="lg-cal__cell" data-repeat><span class="lg-cal__num">1</span></li>
+          <li class="lg-cal__cell" data-repeat><span class="lg-cal__num">2</span></li>
+          <li class="lg-cal__cell" data-repeat><span class="lg-cal__num">3</span></li>
+          <li class="lg-cal__cell" data-repeat><span class="lg-cal__num">4</span></li>
+          <li class="lg-cal__cell" data-repeat><span class="lg-cal__num">5</span></li>
+          <li class="lg-cal__cell" data-repeat><span class="lg-cal__num">6</span></li>
+          <li class="lg-cal__cell" data-repeat><span class="lg-cal__num">7</span></li>
+          <li class="lg-cal__cell" data-repeat><span class="lg-cal__num">8</span></li>
+          <li class="lg-cal__cell" data-repeat><span class="lg-cal__num">9</span></li>
+          <li class="lg-cal__cell" data-repeat><span class="lg-cal__num">10</span></li>
+          <li class="lg-cal__cell" data-repeat><span class="lg-cal__num">11</span></li>
+          <li class="lg-cal__cell" data-repeat><span class="lg-cal__num">12</span></li>
+          <li class="lg-cal__cell" data-repeat><span class="lg-cal__num">13</span></li>
+          <li class="lg-cal__cell" data-repeat><span class="lg-cal__num">14</span></li>
+          <li class="lg-cal__cell" data-repeat><span class="lg-cal__num">15</span></li>
+          <li class="lg-cal__cell" data-repeat><span class="lg-cal__num">16</span></li>
+          <li class="lg-cal__cell" data-repeat><span class="lg-cal__num">17</span></li>
+          <li class="lg-cal__cell" data-repeat><span class="lg-cal__num">18</span></li>
+          <li class="lg-cal__cell" data-repeat><span class="lg-cal__num">19</span></li>
+          <li class="lg-cal__cell" data-repeat><span class="lg-cal__num">20</span></li>
+          <li class="lg-cal__cell" data-repeat><span class="lg-cal__num">21</span></li>
+          <li class="lg-cal__cell" data-repeat aria-current="date"><span class="lg-cal__num">22</span><p class="lg-cal__chip" data-repeat="0" style="--c:#0b7a50">Dentiste</p><p class="lg-cal__chip" data-repeat="0" style="--c:#c0392b">Entraînement de foot</p></li>
+          <li class="lg-cal__cell" data-repeat><span class="lg-cal__num">23</span></li>
+          <li class="lg-cal__cell" data-repeat><span class="lg-cal__num">24</span></li>
+          <li class="lg-cal__cell" data-repeat><span class="lg-cal__num">25</span><p class="lg-cal__chip" data-repeat="0" style="--c:#7b3fc4">Noël</p></li>
+          <li class="lg-cal__cell" data-repeat><span class="lg-cal__num">26</span></li>
+          <li class="lg-cal__cell" data-repeat><span class="lg-cal__num">27</span></li>
+          <li class="lg-cal__cell" data-repeat><span class="lg-cal__num">28</span></li>
+          <li class="lg-cal__cell" data-repeat><span class="lg-cal__num">29</span></li>
+          <li class="lg-cal__cell" data-repeat><span class="lg-cal__num">30</span></li>
+          <li class="lg-cal__cell" data-repeat><span class="lg-cal__num">31</span></li>
+          <li class="lg-cal__cell" data-repeat data-out><span class="lg-cal__num">1</span></li>
+          <li class="lg-cal__cell" data-repeat data-out><span class="lg-cal__num">2</span></li>
+          <li class="lg-cal__cell" data-repeat data-out><span class="lg-cal__num">3</span></li>
+          <li class="lg-cal__cell" data-repeat data-out><span class="lg-cal__num">4</span></li>
+          <li class="lg-cal__cell" data-repeat data-out><span class="lg-cal__num">5</span></li>
+          <li class="lg-cal__cell" data-repeat data-out><span class="lg-cal__num">6</span></li>
+          <li class="lg-cal__cell" data-repeat data-out><span class="lg-cal__num">7</span></li>
+          <li class="lg-cal__cell" data-repeat data-out><span class="lg-cal__num">8</span></li>
+          <li class="lg-cal__cell" data-repeat data-out><span class="lg-cal__num">9</span></li>
+          <li class="lg-cal__cell" data-repeat data-out><span class="lg-cal__num">10</span></li>
+        </ol>
+      </div>
+    </section>
+
+    <footer class="lg-footer lg-glass">
+      <p class="lg-footer__brand">Nom du site</p>
+      <ul class="lg-footer__links">
+        <li data-repeat><a href="texte.html">Mentions légales</a></li>
+        <li data-repeat><a href="texte.html">Confidentialité</a></li>
+      </ul>
+      <p class="lg-footer__legal">© Année Nom du site. Tous droits réservés.</p>
+    </footer>
+  </main>
+</body>
+</html>

@@ -3,7 +3,7 @@
    flou de lisibilité à la demande, thème clair/sombre automatique, garde anti-chevauchement,
    menu à « Plus » au-delà de 6 pages, onglets à icônes en bas sur mobile, et montage automatique des gabarits « Vitrine »,
    « Application », « Texte », « Contact », « Connexion », « Galerie », « Articles », « Tarifs »,
-   « FAQ », « Libre », « Fenêtre » et « Confirmation » (fenêtres plein écran). Aucune dépendance.
+   « FAQ », « Libre », « Calendrier », « Fenêtre » et « Confirmation » (fenêtres plein écran). Aucune dépendance.
    FICHIER FIGÉ : à copier tel quel, ne jamais le modifier dans un site.
 
    Usage :
@@ -560,6 +560,7 @@ void main(){
     ['lg-drawer', { radius: 28, bezel: 24, scale: 34, stretch: 0, layer: 20 }],
     ['lg-hero__panel', { radius: 32, bezel: 30, scale: 46, stretch: 0.02 }],
     ['lg-cta', { radius: 32, bezel: 30, scale: 46, stretch: 0.02 }],
+    ['lg-cal', { radius: 28, bezel: 24, scale: 34, stretch: 0 }],
     ['lg-panel', { radius: 32, bezel: 30, scale: 46, stretch: 0.015 }],
     ['lg-card', { radius: 24, bezel: 22, scale: 32, stretch: 0.03 }],
     ['lg-section__head', { radius: 24, bezel: 20, scale: 28, stretch: 0 }],
@@ -718,6 +719,29 @@ void main(){
       const b = e.target.closest('.lg-row');
       if (b) for (const r of list.querySelectorAll('.lg-row')) r.setAttribute('aria-pressed', r === b);
     });
+  }
+
+  /* ---------- Calendrier : un bouton de vue (aria-controls) montre sa vue, change le titre de la période
+     (états .lg-swap nommés par l'id de la vue) et fait défiler la grille horaire jusqu'à l'heure actuelle
+     (sinon jusqu'au premier événement, sinon 8 h). */
+  function mountCal() {
+    for (const cal of document.querySelectorAll('.lg-cal')) {
+      const btns = [...cal.querySelectorAll('.lg-cal__views [aria-controls]')];
+      const set = b => {
+        for (const x of btns) {
+          x.setAttribute('aria-pressed', x === b);
+          const v = document.getElementById(x.getAttribute('aria-controls'));
+          if (v) v.hidden = x !== b;
+        }
+        show(cal, b.getAttribute('aria-controls'));
+        const g = document.getElementById(b.getAttribute('aria-controls'))?.querySelector('.lg-cal__grid');
+        const to = g && (g.querySelector('.lg-cal__now') || g.querySelector('.lg-cal__ev') || g.children[8]);
+        if (to) g.scrollTop += to.getBoundingClientRect().top - g.getBoundingClientRect().top - g.clientHeight / 3;
+        wake();
+      };
+      if (btns.length) set(btns.find(b => b.getAttribute('aria-pressed') === 'true') || btns[0]);
+      for (const b of btns) b.addEventListener('click', () => set(b));
+    }
   }
 
   /* ---------- États de texte, formulaire de contact, code à 4 chiffres ---------- */
@@ -894,7 +918,7 @@ void main(){
       const pr = PRESETS.find(([c]) => el.classList.contains(c));
       if (pr) attach(el, pr[1]); else console.warn('[LiquidGlass] surface .lg-glass sans réglage de gabarit', el);
     }
-    mountDrawer(); mountRows(); mountForms(); mountOtp(); mountModal();
+    mountDrawer(); mountRows(); mountCal(); mountForms(); mountOtp(); mountModal();
     return api;
   }
 

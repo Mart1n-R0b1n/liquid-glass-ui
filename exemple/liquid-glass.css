@@ -353,6 +353,57 @@ button, input { font: inherit; color: inherit; }
 .lg-facts dt { color: var(--lg-ink-2); }
 .lg-facts dd { font-weight: 600; text-align: right; }
 
+/* ---------- Boutons répétables : 1 à 3 boutons identiques, le premier est l'action principale ---------- */
+.lg-actions--list > .lg-btn { background: var(--lg-chip-strong); color: var(--lg-ink); }
+.lg-actions--list > .lg-btn:first-child { background: var(--lg-accent); color: var(--lg-on-accent); box-shadow: 0 10px 24px -12px var(--lg-accent); }
+
+/* ---------- Carte « prochain événement » (bloc de la page Libre) ---------- */
+.lg-next .lg-row { cursor: default; }
+.lg-next .lg-row:hover { background: transparent; }
+.lg-next__day { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 999px;
+  background: var(--lg-accent); color: var(--lg-on-accent); font: 700 16px/1 var(--lg-font-display); }
+
+/* ---------- Gabarit Calendrier ----------
+   Vues Jour, Semaine (grille horaire en quarts d'heure : 96 lignes de 11 px) et Mois (6 × 7 cases).
+   Tout en grilles : un événement est placé par grid-column / grid-row (attribut style, seules propriétés permises :
+   grid-column, grid-row, --c couleur, --n nombre de jours, --i / --k place parmi les événements qui se chevauchent).
+   Bascule de vue, titre de la période et défilement vers l'heure actuelle : liquid-glass.js. */
+.lg-cal { display: grid; gap: 14px; padding: 18px; border-radius: 28px; min-width: 0; }
+.lg-cal__bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
+.lg-cal__title { font: 800 1.5rem/1.15 var(--lg-font-display); margin: 0; }
+.lg-cal__nav, .lg-cal__views { display: flex; gap: 6px; flex-wrap: wrap; }
+.lg-cal__btn { min-height: 36px; padding: 0 14px; font-size: .9rem; background: var(--lg-chip-strong); color: var(--lg-ink); }
+.lg-cal__views .lg-btn[aria-pressed="true"] { background: var(--lg-accent); color: var(--lg-on-accent); }
+.lg-cal__view { display: grid; gap: 6px; min-width: 0; }
+.lg-cal__view[hidden] { display: none; }
+.lg-cal__days, .lg-cal__allday, .lg-cal__grid { display: grid; grid-template-columns: 38px repeat(var(--n, 7), minmax(0, 1fr)); column-gap: 3px; }
+.lg-cal__head { display: grid; justify-items: center; gap: 2px; min-width: 0; }
+.lg-cal__wd { font-size: .72rem; color: var(--lg-ink-2); text-align: center; }
+.lg-cal__date { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 999px; font: 700 .95rem/1 var(--lg-font-display); }
+[aria-current="date"] .lg-cal__date, [aria-current="date"] > .lg-cal__num { background: var(--lg-accent); color: var(--lg-on-accent); }
+.lg-cal__allday { row-gap: 3px; align-items: start; }
+.lg-cal__label { grid-column: 1; font-size: .62rem; color: var(--lg-ink-2); }
+.lg-cal__grid {
+  grid-template-rows: repeat(96, 11px); max-height: 470px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none;
+  /* un trait par heure, sous les colonnes des jours */
+  background: linear-gradient(var(--lg-line) 1px, transparent 1px) right top / calc(100% - 41px) 44px repeat-y local;
+}
+.lg-cal__hour { grid-column: 1; grid-row: span 4; font-size: .62rem; color: var(--lg-ink-2); line-height: 1; }
+.lg-cal__ev {
+  display: grid; align-content: start; gap: 1px; min-width: 0; overflow: hidden; margin: 0 0 1px;
+  width: calc(100% / var(--k, 1)); margin-inline-start: calc(100% * var(--i, 0) / var(--k, 1));
+  border-radius: 9px; padding: 3px 5px; font-size: .68rem; line-height: 1.2; color: #fff; background: var(--c, var(--lg-accent));
+}
+.lg-cal__what { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lg-cal__when { opacity: .9; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lg-cal__now { border-top: 2px solid var(--lg-danger); align-self: start; }
+.lg-cal__month { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; }
+.lg-cal__cell { min-height: 74px; border-radius: 10px; background: var(--lg-chip); padding: 4px; display: grid; align-content: start; gap: 2px; min-width: 0; }
+.lg-cal__cell[data-out] { opacity: .5; }
+.lg-cal__num { justify-self: start; display: grid; place-items: center; min-width: 22px; height: 22px; padding: 0 4px; border-radius: 999px; font: 700 .78rem/1 var(--lg-font-display); }
+.lg-cal__chip { font-size: .6rem; border-radius: 5px; padding: 1px 3px; color: #fff; background: var(--c, var(--lg-accent));
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
 /* ---------- Textes d'états empilés : l'un se fond dans l'autre, sans changer la hauteur ---------- */
 .lg-swap { display: grid; }
 .lg-swap > [data-state] { grid-area: 1 / 1; opacity: 0; visibility: hidden; translate: 0 6px;
