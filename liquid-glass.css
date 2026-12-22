@@ -432,6 +432,19 @@ button, input { font: inherit; color: inherit; }
 }
 .lg-field textarea { min-height: 128px; resize: vertical; }
 .lg-field input:user-invalid, .lg-field textarea:user-invalid { border-color: var(--lg-danger); }
+/* Champ rempli par le navigateur ou un gestionnaire de mots de passe : ni jaune ni bleu imposé, le dessin du kit et une mention.
+   Leur fond est prioritaire (!important) et Firefox ne sait pas le rogner sous le texte : une ombre intérieure opaque (le voile du verre)
+   le recouvre (sauf sous la bordure, d'où padding-box), puis le fond du kit revient par-dessus.
+   Autre langue : --lg-autofill-label: "Filled automatically". */
+.lg-field :is(input, textarea):is(:autofill, [data-com-onepassword-filled]) {
+  -webkit-text-fill-color: var(--lg-ink); caret-color: var(--lg-ink); background-clip: padding-box; filter: none;
+  box-shadow: inset 0 0 0 400px var(--lg-field), inset 0 0 0 400px var(--lg-glass-veil);
+}
+.lg-field:has(:is(input, textarea):is(:autofill, [data-com-onepassword-filled])) > .lg-field__label { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.lg-field:has(:is(input, textarea):is(:autofill, [data-com-onepassword-filled])) > .lg-field__label::after {
+  content: var(--lg-autofill-label, "Rempli automatiquement"); flex: none; padding: 0 9px; border-radius: 999px;
+  background: var(--lg-accent-soft); color: var(--lg-accent); font-size: 12px; line-height: 20px; margin-block: -2px;
+}
 .lg-btn:disabled { opacity: .6; cursor: progress; }
 
 /* ---------- Gabarit Connexion (code à 4 chiffres) ---------- */

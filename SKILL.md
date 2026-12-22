@@ -138,6 +138,9 @@ Pour un titre ou une phrase à plusieurs états (`data-state`, pages Connexion e
 
 Au plus 10 liens dans le menu. Un texte plus long se découpe en plusieurs paragraphes (`data-repeat`) ou se raccourcit.
 
+## Champs remplis automatiquement
+Un champ `.lg-field` rempli par le navigateur ou un gestionnaire de mots de passe garde le dessin du kit (jamais le jaune ou le bleu du navigateur) et porte la mention « Rempli automatiquement » à droite de son libellé. C'est fait par la feuille de style : ne rien ajouter. Site dans une autre langue : poser `--lg-autofill-label: "Filled automatically"` sur `:root`.
+
 ## Formulaire de contact
 - Champs fixes : nom, e-mail, sujet, message, tous obligatoires (vérifiés par le navigateur).
 - Destination dans l'attribut `action` du formulaire :
