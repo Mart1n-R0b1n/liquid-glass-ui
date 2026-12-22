@@ -472,8 +472,10 @@ button, input { font: inherit; color: inherit; }
 .lg-otp--done .lg-otp__after { opacity: 1; visibility: visible; transition-delay: 0s; }
 @keyframes lg-blink { 50% { opacity: 0; } }
 /* Code à 6 chiffres : cases plus petites, grille 2 × 3 après saisie. */
-/* Taille en vw (et non cqi) : la hauteur de la carte est juste dès le premier calcul de la grille. */
-.lg-otp__stage:has(.lg-otp__cell:nth-child(5)) { --cell: clamp(40px, calc((min(100vw, 600px) - 150px) / 6.8), 62px); }
+/* Taille en vw (et non cqi) : la hauteur de la carte est juste dès le premier calcul de la grille.
+   Dans une fenêtre plus étroite que la page, poser --lg-otp-fit = (largeur intérieure − 50px) / 6 sur la fenêtre :
+   les 6 cases et leurs 5 espaces tiennent alors toujours dedans. */
+.lg-otp__stage:has(.lg-otp__cell:nth-child(5)) { --cell: clamp(30px, var(--lg-otp-fit, calc((min(100vw, 600px) - 150px) / 6.8)), 62px); }
 .lg-otp__stage:has(.lg-otp__cell:nth-child(5)) .lg-otp__cells { gap: 10px; }
 
 /* ---------- Retour d'action : toucher, attente, chargement ----------

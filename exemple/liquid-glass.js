@@ -528,7 +528,9 @@ void main(){
     init();
     const known = panels.find(p => p.el === el);
     if (known) return known.handle; // deux attach du même élément : une seule surface
-    o = { radius: 28, cutTL: 0, cutBR: 0, bezel: 24, scale: 40, aberration: 0.22, frost: 0, legibility: 1, veil: 0.65, stretch: 0.05, layer: 0, ...o };
+    // Sans réglage donné : celui du gabarit de sa classe (surfaces ajoutées après le chargement).
+    const preset = PRESETS.find(([c]) => el.classList.contains(c))?.[1];
+    o = { radius: 28, cutTL: 0, cutBR: 0, bezel: 24, scale: 40, aberration: 0.22, frost: 0, legibility: 1, veil: 0.65, stretch: 0.05, layer: 0, ...preset, ...o };
     el.classList.add('lg');
     if (!ready) el.classList.add('lg--flat');
     const p = { el, o, sx: spr(1), sy: spr(1), need: false, forced: false, read: 0, hold: 0 };
@@ -574,6 +576,9 @@ void main(){
     ['lg-btn--glass', { radius: 999, bezel: 10, scale: 14, stretch: 0.08, layer: 1 }],
     ['lg-otp__cell', { radius: 16, bezel: 10, scale: 14, stretch: 0, layer: 1 }],
     ['lg-modal', { radius: 32, bezel: 30, scale: 46, stretch: 0, layer: 30 }],
+    ['lg-filter', { radius: 999, bezel: 14, scale: 20, stretch: 0 }],
+    ['lg-day', { radius: 24, bezel: 22, scale: 32, stretch: 0 }],
+    ['lg-thread', { radius: 24, bezel: 22, scale: 32, stretch: 0 }],
   ];
 
   function mountDrawer() {
