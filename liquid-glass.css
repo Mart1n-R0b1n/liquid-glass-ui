@@ -560,6 +560,28 @@ button, input { font: inherit; color: inherit; }
   .lg-hero, .lg-split, .lg-app__body, .lg-contact, .lg-article { grid-template-columns: minmax(0, 1fr); }
 }
 
+/* Fil du jour : liste chronologique (messages, journal, notifications), filtres en capsule, détail en conversation. */
+.lg-filter { display: flex; gap: 4px; padding: 5px; border-radius: 999px; overflow-x: auto; scrollbar-width: none; }
+.lg-filter button { flex: none; border: 0; border-radius: 999px; padding: 8px 12px; font: 600 13px var(--lg-font); background: none; color: var(--lg-ink-2); cursor: pointer; }
+.lg-filter button[aria-pressed="true"] { background: var(--lg-accent); color: var(--lg-on-accent); }
+.lg-day { padding: 6px 0; border-radius: 24px; }
+.lg-day__title { margin: 8px 18px 4px; font: 700 13px var(--lg-font); letter-spacing: .06em; text-transform: uppercase; color: var(--lg-ink-2); }
+.lg-feed { list-style: none; margin: 0; padding: 0; }
+.lg-feed__row { display: grid; grid-template-columns: 4px 1fr auto; gap: 12px; width: 100%; padding: 12px 18px; border: 0; border-top: 1px solid var(--lg-line); background: none; text-align: left; color: inherit; font: inherit; }
+.lg-feed > li:first-child .lg-feed__row { border-top: 0; }
+.lg-feed__bar { border-radius: 4px; background: var(--lg-ink-3); }
+.lg-feed__row.is-ok .lg-feed__bar { background: var(--lg-success); }
+.lg-feed__row.is-wait .lg-feed__bar { background: #d18a00; }
+.lg-feed__row.is-err .lg-feed__bar { background: var(--lg-danger); }
+.lg-feed__row.is-accent .lg-feed__bar { background: var(--lg-accent); }
+.lg-feed__title { display: block; font: 600 14px var(--lg-font); color: var(--lg-ink); }
+.lg-feed__text { display: block; margin-top: 2px; font: 400 13px/1.4 var(--lg-font); color: var(--lg-ink-2); }
+.lg-feed__time { font: 500 12px var(--lg-font); color: var(--lg-ink-2); text-align: right; white-space: nowrap; }
+.lg-thread { display: grid; gap: 10px; padding: 16px; border-radius: 24px; }
+.lg-bubble { max-width: 85%; padding: 12px 14px; border-radius: 18px; font: 400 14px/1.45 var(--lg-font); background: var(--lg-chip); color: var(--lg-ink); border-bottom-left-radius: 6px; }
+.lg-bubble__meta { display: block; margin-bottom: 4px; font: 600 11.5px var(--lg-font); opacity: .8; }
+.lg-bubble.is-out { justify-self: end; background: var(--lg-accent); color: var(--lg-on-accent); border-bottom-left-radius: 18px; border-bottom-right-radius: 6px; }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: 0s !important; transition-delay: 0s !important; animation: none !important; }
 }
