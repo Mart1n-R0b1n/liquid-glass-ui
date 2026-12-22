@@ -184,7 +184,7 @@ Pour toute liste d'éléments datés qui arrivent au fil du temps (messages, mai
 - **Un panneau par jour** `.lg-day` avec son titre `.lg-day__title` (« Aujourd'hui », « Hier », puis la date), et dedans la liste `.lg-feed`.
 - **Chaque ligne** `.lg-feed__row` est un bouton : barre de couleur `.lg-feed__bar` à gauche, titre `.lg-feed__title` (« Expéditeur · sujet »), une ligne de texte `.lg-feed__text`, heure `.lg-feed__time` à droite. La couleur dit la catégorie, et la catégorie est toujours écrite aussi en mots dans le filtre ou le texte : `is-ok` (traité), `is-wait` (à surveiller), `is-err` (problème), `is-accent` (action faite par l'app).
 - **Le détail** se lit comme une conversation `.lg-thread` : bulle `.lg-bubble` pour ce qui est reçu, `.lg-bubble.is-out` pour ce que l'app ou ses agents ont fait, chacune avec `.lg-bubble__meta` (qui, quand, quoi). En dessous, un panneau `.lg-day` « Ce qui s'est passé » liste chaque étape avec son heure.
-- Tout reste posé sur du verre ; un élément ajouté après le chargement est passé à `LiquidGlass.attach(el)`.
+- Tout reste posé sur du verre ; un élément ajouté après le chargement est passé à `LiquidGlass.attach(el)` (sans réglage, il prend celui du gabarit de sa classe : `lg-day`, `lg-filter`, `lg-thread`…), et à `handle.detach()` quand on le retire de la page.
 
 ## Mobile sans scintillement (assuré par le kit)
 - Fond **fixe** (jamais animé), dessiné dans un canvas `position: fixed` de hauteur `100lvh` : il ne se redimensionne pas quand la barre d'adresse bouge.
