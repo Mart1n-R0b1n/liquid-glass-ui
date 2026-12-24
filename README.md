@@ -2,7 +2,7 @@
 
 Un skill pour Claude Code qui crée des sites au rendu « Liquid Glass » à partir de gabarits figés : tous les sites ont la même charte graphique et la même disposition. On change les textes et les images, et la page « Libre » laisse choisir ses blocs.
 
-- 12 gabarits : Vitrine, Application, Texte, Contact, Connexion (code à 4 chiffres), Galerie, Articles, Tarifs, FAQ, Libre (blocs au choix), et deux pop-up plein écran : Fenêtre et Confirmation
+- 13 gabarits : Vitrine, Application, Texte, Contact, Connexion (code à 4 chiffres), Galerie, Articles, Tarifs, FAQ, Libre (blocs au choix), Calendrier (vues Jour, Semaine, Mois), et deux pop-up plein écran : Fenêtre et Confirmation
 - Jusqu'à 10 pages dans le menu, chacune avec une icône obligatoire choisie parmi 22 ; au-delà de 6, la barre en montre 5 et un bouton « Plus »
 - Même barre et même pied de page sur toutes les pages d'un site, contrôlés par le vérificateur
 - Une même action (lien ou bouton de même libellé et de même cible) n'apparaît qu'une fois par page, contrôlé par le vérificateur

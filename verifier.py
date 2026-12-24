@@ -25,7 +25,11 @@ from urllib.parse import unquote, urljoin, urlsplit
 SKILL = pathlib.Path(__file__).resolve().parent
 FREE = {'src', 'srcset', 'sizes', 'alt', 'href', 'aria-label', 'title', 'placeholder', 'content',
         'datetime', 'aria-current', 'aria-pressed', 'width', 'height', 'lang', 'action',
-        'data-open-label', 'data-close-label', 'data-nav-label', 'data-more-label', 'data-icon'}
+        'data-open-label', 'data-close-label', 'data-nav-label', 'data-more-label', 'data-icon', 'data-out'}
+# Calendrier : l'attribut style de ces éléments ne peut porter que leur place dans la grille et leur couleur.
+STYLED = {'lg-cal__ev', 'lg-cal__now', 'lg-cal__chip', 'lg-cal__view'}
+STYLE_OK = re.compile(r'(?:(?:grid-(?:column|row):\s*\d+(?:\s*/\s*\d+)?|--[cnik]:\s*(?:#[0-9a-fA-F]{3,8}|[\d.]+))\s*(?:;\s*|$))+')
+ACTIONS_MAX = 3  # boutons d'une liste .lg-actions--list
 VOID = {'area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'source', 'track', 'wbr'}
 RAW = {'style', 'script'}
 FROZEN = ('liquid-glass.css', 'liquid-glass.js', 'liquid-glass-fonts.css')
@@ -38,6 +42,8 @@ LIMITS = {
     'lg-stat__label': 32, 'lg-stat__value': 12, 'lg-stat__delta': 32,
     'lg-row__title': 40, 'lg-row__meta': 48, 'lg-badge': 14,
     'lg-footer__brand': 32, 'lg-footer__legal': 120, 'lg-field__label': 32,
+    'lg-cal__title': 32, 'lg-cal__btn': 14, 'lg-cal__what': 40, 'lg-cal__when': 24, 'lg-cal__chip': 40,
+    'lg-cal__label': 12, 'lg-cal__hour': 6, 'lg-cal__wd': 6, 'lg-cal__date': 2, 'lg-cal__num': 2, 'lg-next__day': 2,
 }
 MENU_MAX = 10  # pages dans le menu ; au-delà de 6, la barre en montre 5 et un bouton « Plus »
 
@@ -51,7 +57,7 @@ def icons():
 
 ICONS = icons()
 TEMPLATES = ('vitrine', 'application', 'texte', 'contact', 'connexion', 'galerie', 'articles', 'tarifs', 'faq', 'libre',
-             'fenetre', 'confirmation')
+             'fenetre', 'confirmation', 'calendrier')
 INLINE = {'a', 'strong', 'em', 'br'}  # libres dans un p.lg-prose, sans class ni style
 
 
@@ -63,6 +69,10 @@ class Node:
     @property
     def repeat(self):
         return any(k == 'data-repeat' for k, _ in self.attrs)
+
+    @property
+    def optional(self):  # data-repeat="0" : de 0 à n exemplaires (événements du calendrier)
+        return ('data-repeat', '0') in self.attrs
 
 
 class Tree(HTMLParser):
@@ -76,7 +86,8 @@ class Tree(HTMLParser):
         self.close()
 
     def handle_starttag(self, tag, attrs):
-        kept = tuple(sorted((k, v or '') for k, v in attrs if k not in FREE))
+        placed = set(classes_of(attrs)) & STYLED and STYLE_OK.fullmatch((dict(attrs).get('style') or '').strip())
+        kept = tuple(sorted((k, v or '') for k, v in attrs if k not in FREE and not (k == 'style' and placed)))
         node = Node(tag, kept)
         node.full = {k: v or '' for k, v in attrs}
         parent = self.stack[-1]
@@ -123,8 +134,8 @@ def shape(node):
     kids, prev = [], None
     prose = node.tag == 'p' and 'lg-prose' in classes_of(node.attrs)
     for kid in node.kids:
-        if prose and inline(kid):
-            continue
+        if prose and inline(kid) or kid.optional:
+            continue  # un élément facultatif est vérifié à part (check_optional)
         s = shape(kid)
         if kid.repeat and s == prev:
             continue
@@ -266,6 +277,13 @@ def check_links(pages):
     return errors
 
 
+def check_optional(page, want, got):
+    """Éléments data-repeat="0" : chacun doit avoir la structure d'un élément facultatif du gabarit."""
+    allowed = {shape(n) for n in walk(want) if n.optional}
+    return [f'{page}: élément facultatif absent du gabarit :\n' + '\n'.join(lines(shape(n))[:6])
+            for n in walk(got) if n.optional and shape(n) not in allowed]
+
+
 def check_all(pages):
     return [e for page in pages for e in check(page)] + check_site(pages)
 
@@ -280,7 +298,9 @@ def check(page):
     if not name or not template.exists():
         names = '|'.join(TEMPLATES)
         return [f'{page}: <body data-lg-template="{names}"> manquant ou inconnu']
-    want, got = shape(Tree(template.read_text(encoding='utf-8')).root), shape(tree.root)
+    model = Tree(template.read_text(encoding='utf-8')).root
+    errors += check_optional(page, model, tree.root)
+    want, got = shape(model), shape(tree.root)
     if name == 'libre':
         (want, catalogue), (got, blocks) = split_main(want), split_main(got)
         errors += check_blocks(page, catalogue, blocks)
@@ -293,6 +313,9 @@ def check(page):
         if len(text) > limit:
             errors.append(f'{page}: texte trop long ({len(text)} > {limit} caractères) pour .{classes[0]} : « {text[:50]}… »')
     errors += check_unique(page, tree)
+    for n in walk(tree.root):
+        if 'lg-actions--list' in n.full.get('class', '').split() and not 1 <= len(n.kids) <= ACTIONS_MAX:
+            errors.append(f'{page}: {len(n.kids)} boutons dans une liste d\'actions (de 1 à {ACTIONS_MAX})')
     links = sum(1 for n in walk(tree.root) for k in n.kids if n.tag == 'ul' and ('class', 'lg-nav__list') in n.attrs)
     if links > MENU_MAX:
         errors.append(f'{page}: {links} liens dans le menu (maximum {MENU_MAX})')
@@ -395,6 +418,24 @@ def self_test():
             ('unicité deux boutons identiques sans cible', (SKILL / 'gabarits' / 'application.html').read_text(encoding='utf-8')
              .replace('>Action secondaire</button>', '>Action principale</button>'), False),
             ('fenêtre sans bouton fermer', f.replace('<button class="lg-modal__close" type="button" aria-label="Fermer la fenêtre"><span></span><span></span></button>', ''), False),
+        ]
+        cal = (SKILL / 'gabarits' / 'calendrier.html').read_text(encoding='utf-8')
+        app = (SKILL / 'gabarits' / 'application.html').read_text(encoding='utf-8')
+        ev = '<p class="lg-cal__ev" data-repeat="0" style="grid-column:3;grid-row:57/60;--c:#0b7a50">'
+        btn = '<button class="lg-btn" type="button" data-repeat>Partager</button>'
+        assert ev in cal and btn in app
+        cases += [
+            ('calendrier sans événement', ''.join(l for l in cal.splitlines(True) if 'data-repeat="0"' not in l), True),
+            ('calendrier événement en plus', cal.replace(ev, ev.replace('57/60', '9/13') + 'Sport</span></p>' + ev, 1)
+             .replace(ev.replace('57/60', '9/13') + 'Sport</span></p>', ev.replace('57/60', '9/13') + '<span class="lg-cal__what">Sport</span><span class="lg-cal__when">2 h – 3 h</span></p>', 1), True),
+            ('calendrier style interdit', cal.replace('--c:#0b7a50">', '--c:#0b7a50;color:red">', 1), False),
+            ('calendrier style d\'un autre élément', cal.replace('<p class="lg-cal__label">', '<p class="lg-cal__label" style="--c:#fff">', 1), False),
+            ('calendrier événement inventé', cal.replace(ev, '<p class="lg-cal__ev" data-repeat="0"><b>x</b></p>' + ev, 1), False),
+            ('calendrier titre d\'événement trop long', cal.replace('>Dentiste<', '>' + 'x' * 41 + '<', 1), False),
+            ('application trois boutons', app.replace(btn, btn + btn.replace('Partager', 'Archiver')), True),
+            ('application quatre boutons', app.replace(btn, btn + btn.replace('Partager', 'Archiver') + btn.replace('Partager', 'Copier')), False),
+            ('application un bouton', app.replace(btn, ''), True),
+            ('application deux boutons identiques', app.replace(btn, btn.replace('Partager', 'Ouvrir')), False),
         ]
         libre = (SKILL / 'gabarits' / 'libre.html').read_text(encoding='utf-8')
         found = [m[0] for m in re.finditer(r'^    <(\w+)\b[^\n]*\n.*?^    </\1>\n',
