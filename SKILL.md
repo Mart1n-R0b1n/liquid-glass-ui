@@ -138,6 +138,9 @@ Pour un titre ou une phrase à plusieurs états (`data-state`, pages Connexion e
 
 Au plus 10 liens dans le menu. Un texte plus long se découpe en plusieurs paragraphes (`data-repeat`) ou se raccourcit.
 
+## Champs remplis automatiquement
+Un champ `.lg-field` rempli par le navigateur ou un gestionnaire de mots de passe garde le dessin du kit (jamais le jaune ou le bleu du navigateur) et porte la mention « Rempli automatiquement » à droite de son libellé. C'est fait par la feuille de style : ne rien ajouter. Site dans une autre langue : poser `--lg-autofill-label: "Filled automatically"` sur `:root`.
+
 ## Formulaire de contact
 - Champs fixes : nom, e-mail, sujet, message, tous obligatoires (vérifiés par le navigateur).
 - Destination dans l'attribut `action` du formulaire :
@@ -154,6 +157,11 @@ Chorégraphie figée, entièrement dans le moteur :
 4. Réponse 400, 401, 403 ou 422 — code refusé avec secousse. Réponse 429 — attendre avant de réessayer. Autre échec, réseau coupé ou délai de 15 s dépassé — vérification indisponible. Dans chaque cas, les cases reviennent en ligne, le champ se vide et reprend le focus. Confirmer cette convention avec le service utilisé.
 - `action="#"` (gabarit tel quel) : **démonstration**, tout code est accepté, la mention « Mode démo » et le bouton « Rejouer » (séquence inversée en douceur) sont visibles. Avec une vraie adresse dans `action`, le code est envoyé au serveur, le résultat dépend de sa réponse (2xx = accepté), et la mention démo et « Rejouer » disparaissent.
 - La vérification réelle d'un code se fait toujours côté serveur, jamais dans la page.
+- **Code à 6 chiffres** (codes mail ou d'application d'authentification) : passer à 6 les cases `.lg-otp__cell` **et** les barres `.lg-otp__bar` (`data-repeat`), `maxlength="6"`, `pattern="[0-9]{6}"`, et le texte « Saisissez les 6 chiffres reçus. ». Seules 4 ou 6 cases sont prévues. Au 6e chiffre, les cases glissent en grille 2 × 3 et 6 barres se dessinent autour (haut gauche→droite, droite, bas droite→gauche, gauche), même coche et même secousse ; budget inchangé (moins de 3 s).
+- **Vérification par la page** (application qui appelle sa propre API) : la page pose `racine.lgVerify = async code => true | false` (ou `'limited'` / `'unavailable'` ; une exception vaut `'unavailable'`) sur l'élément `.lg-otp` ; le moteur l'appelle au lieu d'envoyer le formulaire. À la fin de la coche, l'élément émet l'événement `lg-otp-done` ; `racine.lgReset()` remet l'écran à zéro sans animation (nouvelle étape).
+- **Toujours les cases animées** : tout code à 4 ou 6 chiffres demandé dans l'interface (connexion, confirmation d'une action protégée, liaison d'un nouveau téléphone) utilise ce composant `.lg-otp`, avec les mêmes cases, la même animation et les mêmes messages que l'écran de connexion. Jamais un simple champ texte ou numérique. Dans une fenêtre (dialog) plus étroite que la page, poser sur la fenêtre `--lg-otp-fit: calc((largeur intérieure − 50px) / 6)` : les 6 cases tiennent toujours dedans, même sur un écran de 320 px.
+- **Dans une fenêtre** (`<dialog>`, confirmation d'une action) : eyebrow, titre, phrase qui dit pourquoi le code est demandé, puis le bloc `.lg-otp` **hors** du `<form method="dialog">` (pas de formulaires imbriqués), et seulement un bouton « Annuler » en dessous (pas de bouton « Valider » : le 6e chiffre valide). `lgVerify` lance l'action elle-même : un code refusé renvoie `false` (secousse, message d'erreur du serveur dans `[data-state="error"]`, fenêtre ouverte pour réessayer) ; une autre erreur ferme la fenêtre et s'affiche comme d'habitude ; un code accepté ferme la fenêtre à `lg-otp-done`. Appeler `lgReset()` à chaque ouverture. Un QR code à scanner se place au-dessus des cases, dans la même fenêtre.
+- **Toujours explicite et clair, sur tout** : chaque écran, fenêtre, bouton et message dit en mots simples ce qui se passe, pourquoi et quoi faire ensuite. Une demande de code dit pour quelle action il sert (« Pour retirer GitHub. ») ; un bouton nomme son action (« Relier GitHub », jamais « OK ») ; une action longue dit ce qu'elle fait (« Vérification… », « Ouverture de GitHub… ») ; une erreur dit ce qui n'a pas marché et comment s'en sortir (« Code incorrect. Réessayez. ») ; une action qui ne se défait pas annonce ses conséquences avant la confirmation. Aucune icône seule sans libellé ni aide, aucun jargon technique, aucun état muet.
 
 ## Les deux écrans
 Le point de rupture est **860 px**. Les deux écrans sont réglés par le kit : rien à adapter à la main.
@@ -172,6 +180,14 @@ Le point de rupture est **860 px**. Les deux écrans sont réglés par le kit : 
 | Résolution du verre | jusqu'à 2 × | jusqu'à 1,5 × (batterie) |
 
 Un écran tactile large (860 px et plus) a la disposition « ordinateur » avec la lumière et la résolution « tactile ».
+
+## Fil du jour (listes chronologiques)
+Pour toute liste d'éléments datés qui arrivent au fil du temps (messages, mails, journal, notifications), utiliser ce modèle, choisi par l'utilisateur le 22/12/2026 :
+- **Filtres** en capsule de verre `.lg-filter` en haut : un bouton par catégorie, avec son nombre (« Envoyés · 3 »), le filtre actif en `aria-pressed="true"`. Le premier est toujours « Tout ».
+- **Un panneau par jour** `.lg-day` avec son titre `.lg-day__title` (« Aujourd'hui », « Hier », puis la date), et dedans la liste `.lg-feed`.
+- **Chaque ligne** `.lg-feed__row` est un bouton : barre de couleur `.lg-feed__bar` à gauche, titre `.lg-feed__title` (« Expéditeur · sujet »), une ligne de texte `.lg-feed__text`, heure `.lg-feed__time` à droite. La couleur dit la catégorie, et la catégorie est toujours écrite aussi en mots dans le filtre ou le texte : `is-ok` (traité), `is-wait` (à surveiller), `is-err` (problème), `is-accent` (action faite par l'app).
+- **Le détail** se lit comme une conversation `.lg-thread` : bulle `.lg-bubble` pour ce qui est reçu, `.lg-bubble.is-out` pour ce que l'app ou ses agents ont fait, chacune avec `.lg-bubble__meta` (qui, quand, quoi). En dessous, un panneau `.lg-day` « Ce qui s'est passé » liste chaque étape avec son heure.
+- Tout reste posé sur du verre ; un élément ajouté après le chargement est passé à `LiquidGlass.attach(el)` (sans réglage, il prend celui du gabarit de sa classe : `lg-day`, `lg-filter`, `lg-thread`…), et à `handle.detach()` quand on le retire de la page.
 
 ## Mobile sans scintillement (assuré par le kit)
 - Fond **fixe** (jamais animé), dessiné dans un canvas `position: fixed` de hauteur `100lvh` : il ne se redimensionne pas quand la barre d'adresse bouge.
@@ -216,10 +232,19 @@ Alors le centre de la surface montre le fond très flou (~30 px, force 1) sous u
 L'analyse lit le texte HTML et les champs remplis, pas le texte contenu dans une image : ne jamais mettre d'information écrite dans une image.
 
 ## Durées des animations (règle figée)
-- **Animation régulière** (vue souvent : survol, clic, rebond des surfaces, tiroir, bouton menu, feuille et bouton « ⋯ » des onglets, fondu des textes d'état, apparition d'un chiffre, flou de lisibilité) : **0,5 s au plus**.
+- **Animation régulière** (vue souvent : survol, clic, écrasement et onde au toucher, secousse d'un refus, rebond des surfaces, tiroir, bouton menu, feuille et bouton « ⋯ » des onglets, fondu des textes d'état, apparition d'un chiffre, flou de lisibilité) : **0,5 s au plus**.
 - **Animation occasionnelle** (vue rarement : la séquence du code à 4 chiffres, du 4e chiffre jusqu'à la fin de la coche, de l'anneau et des particules ; « Rejouer » ; code refusé) : **3 s au plus en tout**. Aujourd'hui 2,3 à 2,7 s pour un code accepté. L'attente de la réponse du serveur n'est pas comptée.
 - La fin d'un ressort est l'instant où il reste moins de 0,1 % de la course. Les raideurs du moteur et `--lg-spring` (≈ 0,45 s) sont réglées pour respecter la règle : ne jamais allonger une animation.
-- Hors règle : le curseur qui clignote dans la case active (indicateur continu) et l'animation du fond (désactivée dans les gabarits).
+- Hors règle : les indicateurs continus (curseur qui clignote dans la case active, roue d'attente, lignes fantômes) et l'animation du fond (désactivée dans les gabarits).
+
+## Retour d'action (tout ce qui s'actionne)
+Chaque bouton, ligne de liste, lien du menu, onglet et tuile répond au toucher, sans rien écrire :
+- **écrasement en ressort** au toucher (`scale` 0,95, retour en ressort) ; les boutons de verre gardent leur gonflement du moteur ;
+- **onde** qui part du doigt ou du curseur (0,5 s), blanche sur un bouton principal ;
+- **attente** : pendant un envoi, la page met `aria-busy="true"` sur le bouton (et un texte d'attente, « Envoi… ») : une roue tourne à gauche du texte et le bouton ne réagit plus ; on retire l'attribut à la réponse ;
+- **chargement d'une liste** : des `li.lg-skeleton` (avec un `span` vide) dans la liste `.lg-rows` montrent des lignes fantômes qui pulsent, remplacées par les vraies lignes ;
+- **refus** : la classe `lg-shake` sur un panneau le fait trembler (0,4 s).
+`prefers-reduced-motion` coupe onde, secousse et pulsation.
 
 ## Physique organique
 Cartes, indicateurs, grands panneaux et boutons de verre gonflent au survol, s'écrasent au clic et rebondissent en ressort (propriété `scale`) ; barre, tiroir, en-têtes et pied de page ne bougent pas. Les transitions CSS du kit (tiroir, menu, survols) utilisent la courbe de ressort `--lg-spring` injectée par le moteur : aucune apparition brutale. `prefers-reduced-motion` coupe ressorts et transitions.

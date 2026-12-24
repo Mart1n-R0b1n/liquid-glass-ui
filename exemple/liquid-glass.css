@@ -174,6 +174,7 @@ button, input { font: inherit; color: inherit; }
 /* ---------- Zone de contenu (défile sous la barre, jamais derrière) ---------- */
 .lg-main {
   display: grid; align-content: start; gap: clamp(48px, 7vw, 88px); min-height: 0;
+  grid-auto-rows: max-content; /* un bloc n'est jamais écrasé par la hauteur de l'écran : la zone défile */
   overflow-y: auto; overflow-x: clip; padding: 28px var(--lg-gutter) max(28px, env(safe-area-inset-bottom));
   -webkit-overflow-scrolling: touch; scrollbar-gutter: stable;
 }
@@ -431,6 +432,19 @@ button, input { font: inherit; color: inherit; }
 }
 .lg-field textarea { min-height: 128px; resize: vertical; }
 .lg-field input:user-invalid, .lg-field textarea:user-invalid { border-color: var(--lg-danger); }
+/* Champ rempli par le navigateur ou un gestionnaire de mots de passe : ni jaune ni bleu imposé, le dessin du kit et une mention.
+   Leur fond est prioritaire (!important) et Firefox ne sait pas le rogner sous le texte : une ombre intérieure opaque (le voile du verre)
+   le recouvre (sauf sous la bordure, d'où padding-box), puis le fond du kit revient par-dessus.
+   Autre langue : --lg-autofill-label: "Filled automatically". */
+.lg-field :is(input, textarea):is(:autofill, [data-com-onepassword-filled]) {
+  -webkit-text-fill-color: var(--lg-ink); caret-color: var(--lg-ink); background-clip: padding-box; filter: none;
+  box-shadow: inset 0 0 0 400px var(--lg-field), inset 0 0 0 400px var(--lg-glass-veil);
+}
+.lg-field:has(:is(input, textarea):is(:autofill, [data-com-onepassword-filled])) > .lg-field__label { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.lg-field:has(:is(input, textarea):is(:autofill, [data-com-onepassword-filled])) > .lg-field__label::after {
+  content: var(--lg-autofill-label, "Rempli automatiquement"); flex: none; padding: 0 9px; border-radius: 999px;
+  background: var(--lg-accent-soft); color: var(--lg-accent); font-size: 12px; line-height: 20px; margin-block: -2px;
+}
 .lg-btn:disabled { opacity: .6; cursor: progress; }
 
 /* ---------- Gabarit Connexion (code à 4 chiffres) ---------- */
@@ -470,6 +484,39 @@ button, input { font: inherit; color: inherit; }
 .lg-otp__after { justify-content: center; opacity: 0; visibility: hidden; transition: opacity var(--lg-dur) var(--lg-ease), visibility 0s linear var(--lg-dur); }
 .lg-otp--done .lg-otp__after { opacity: 1; visibility: visible; transition-delay: 0s; }
 @keyframes lg-blink { 50% { opacity: 0; } }
+/* Code à 6 chiffres : cases plus petites, grille 2 × 3 après saisie. */
+/* Taille en vw (et non cqi) : la hauteur de la carte est juste dès le premier calcul de la grille.
+   Dans une fenêtre plus étroite que la page, poser --lg-otp-fit = (largeur intérieure − 50px) / 6 sur la fenêtre :
+   les 6 cases et leurs 5 espaces tiennent alors toujours dedans. */
+.lg-otp__stage:has(.lg-otp__cell:nth-child(5)) { --cell: clamp(30px, var(--lg-otp-fit, calc((min(100vw, 600px) - 150px) / 6.8)), 62px); }
+.lg-otp__stage:has(.lg-otp__cell:nth-child(5)) .lg-otp__cells { gap: 10px; }
+
+/* ---------- Retour d'action : toucher, attente, chargement ----------
+   Écrasement en ressort au toucher, onde depuis le doigt (moteur), roue pendant l'attente (aria-busy),
+   lignes fantômes pendant un chargement, secousse d'un refus. Animations régulières : 0,5 s au plus. */
+.lg-btn, .lg-row, .lg-nav__link, .lg-tabbar__tab, .lg-tabbar__tile, .lg-chip { position: relative; overflow: hidden; isolation: isolate; }
+.lg-btn:not(.lg-btn--glass), .lg-row, .lg-nav__link, .lg-tabbar__tab, .lg-tabbar__tile, .lg-chip { transition-property: translate, box-shadow, background-color, color, scale; transition-duration: var(--lg-dur); transition-timing-function: var(--lg-ease); }
+.lg-btn:not(.lg-btn--glass):active, .lg-row:active, .lg-nav__link:active, .lg-tabbar__tab:active, .lg-tabbar__tile:active, .lg-chip:active { scale: .95; transition-duration: 90ms; }
+.lg-btn--primary:active { translate: 0; box-shadow: 0 4px 12px -8px var(--lg-accent); }
+.lg-ripple { position: absolute; z-index: -1; border-radius: 50%; background: currentColor; opacity: .18; pointer-events: none; scale: 0;
+  animation: lg-ripple .5s var(--lg-ease) forwards; }
+.lg-btn--primary .lg-ripple { background: #fff; opacity: .3; }
+@keyframes lg-ripple { to { scale: 1; opacity: 0; } }
+.lg-btn[aria-busy="true"] { cursor: progress; pointer-events: none; }
+.lg-btn[aria-busy="true"]::before { content: ""; flex: none; width: 16px; height: 16px; border: 2.5px solid currentColor; border-right-color: transparent;
+  border-radius: 50%; animation: lg-spin .7s linear infinite; }
+@keyframes lg-spin { to { rotate: 1turn; } }
+.lg-skeleton { display: grid; grid-template-columns: 40px minmax(0, 1fr); align-items: center; gap: 12px; padding: 10px 12px; }
+.lg-skeleton::before, .lg-skeleton > span::before, .lg-skeleton > span::after { content: ""; display: block; background: color-mix(in srgb, var(--lg-accent) 16%, transparent);
+  animation: lg-pulse 1.2s ease-in-out infinite alternate; }
+.lg-skeleton::before { width: 40px; height: 40px; border-radius: 999px; }
+.lg-skeleton > span { display: grid; gap: 8px; }
+.lg-skeleton > span::before { height: 12px; border-radius: 6px; }
+.lg-skeleton > span::after { width: 55%; height: 10px; border-radius: 5px; }
+@keyframes lg-pulse { from { opacity: .45; } to { opacity: 1; } }
+.lg-shake { animation: lg-shake .4s var(--lg-ease); }
+@keyframes lg-shake { 20% { translate: -10px 0; } 40% { translate: 8px 0; } 60% { translate: -5px 0; } 80% { translate: 3px 0; } }
+@media (prefers-reduced-motion: reduce) { .lg-ripple, .lg-shake { animation: none; } .lg-skeleton::before, .lg-skeleton > span::before, .lg-skeleton > span::after { animation: none; } }
 @keyframes lg-ring { from { opacity: .9; transform: scale(1); } to { opacity: 0; transform: scale(2); } }
 @keyframes lg-burst { from { opacity: 1; scale: .4; } to { opacity: 0; scale: 1.5; } }
 
@@ -527,6 +574,28 @@ button, input { font: inherit; color: inherit; }
 @media (max-width: 859px) {
   .lg-hero, .lg-split, .lg-app__body, .lg-contact, .lg-article { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* Fil du jour : liste chronologique (messages, journal, notifications), filtres en capsule, détail en conversation. */
+.lg-filter { display: flex; gap: 4px; padding: 5px; border-radius: 999px; overflow-x: auto; scrollbar-width: none; }
+.lg-filter button { flex: none; border: 0; border-radius: 999px; padding: 8px 12px; font: 600 13px var(--lg-font); background: none; color: var(--lg-ink-2); cursor: pointer; }
+.lg-filter button[aria-pressed="true"] { background: var(--lg-accent); color: var(--lg-on-accent); }
+.lg-day { padding: 6px 0; border-radius: 24px; }
+.lg-day__title { margin: 8px 18px 4px; font: 700 13px var(--lg-font); letter-spacing: .06em; text-transform: uppercase; color: var(--lg-ink-2); }
+.lg-feed { list-style: none; margin: 0; padding: 0; }
+.lg-feed__row { display: grid; grid-template-columns: 4px 1fr auto; gap: 12px; width: 100%; padding: 12px 18px; border: 0; border-top: 1px solid var(--lg-line); background: none; text-align: left; color: inherit; font: inherit; }
+.lg-feed > li:first-child .lg-feed__row { border-top: 0; }
+.lg-feed__bar { border-radius: 4px; background: var(--lg-ink-3); }
+.lg-feed__row.is-ok .lg-feed__bar { background: var(--lg-success); }
+.lg-feed__row.is-wait .lg-feed__bar { background: #d18a00; }
+.lg-feed__row.is-err .lg-feed__bar { background: var(--lg-danger); }
+.lg-feed__row.is-accent .lg-feed__bar { background: var(--lg-accent); }
+.lg-feed__title { display: block; font: 600 14px var(--lg-font); color: var(--lg-ink); }
+.lg-feed__text { display: block; margin-top: 2px; font: 400 13px/1.4 var(--lg-font); color: var(--lg-ink-2); }
+.lg-feed__time { font: 500 12px var(--lg-font); color: var(--lg-ink-2); text-align: right; white-space: nowrap; }
+.lg-thread { display: grid; gap: 10px; padding: 16px; border-radius: 24px; }
+.lg-bubble { max-width: 85%; padding: 12px 14px; border-radius: 18px; font: 400 14px/1.45 var(--lg-font); background: var(--lg-chip); color: var(--lg-ink); border-bottom-left-radius: 6px; }
+.lg-bubble__meta { display: block; margin-bottom: 4px; font: 600 11.5px var(--lg-font); opacity: .8; }
+.lg-bubble.is-out { justify-self: end; background: var(--lg-accent); color: var(--lg-on-accent); border-bottom-left-radius: 18px; border-bottom-right-radius: 6px; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: 0s !important; transition-delay: 0s !important; animation: none !important; }

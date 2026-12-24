@@ -53,15 +53,15 @@
         <div class="lg-otp__stage">
           <input class="lg-otp__input" name="code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="4" pattern="[0-9]{4}" aria-label="Code à 4 chiffres" data-overlap-ok>
           <div class="lg-otp__cells" aria-hidden="true">
-            <div class="lg-otp__cell lg-glass"><span class="lg-otp__ok"></span><span class="lg-otp__digit"></span></div>
-            <div class="lg-otp__cell lg-glass"><span class="lg-otp__ok"></span><span class="lg-otp__digit"></span></div>
-            <div class="lg-otp__cell lg-glass"><span class="lg-otp__ok"></span><span class="lg-otp__digit"></span></div>
-            <div class="lg-otp__cell lg-glass"><span class="lg-otp__ok"></span><span class="lg-otp__digit"></span></div>
+            <div class="lg-otp__cell lg-glass" data-repeat><span class="lg-otp__ok"></span><span class="lg-otp__digit"></span></div>
+            <div class="lg-otp__cell lg-glass" data-repeat><span class="lg-otp__ok"></span><span class="lg-otp__digit"></span></div>
+            <div class="lg-otp__cell lg-glass" data-repeat><span class="lg-otp__ok"></span><span class="lg-otp__digit"></span></div>
+            <div class="lg-otp__cell lg-glass" data-repeat><span class="lg-otp__ok"></span><span class="lg-otp__digit"></span></div>
           </div>
-          <span class="lg-otp__bar" aria-hidden="true" data-overlap-ok></span>
-          <span class="lg-otp__bar" aria-hidden="true" data-overlap-ok></span>
-          <span class="lg-otp__bar" aria-hidden="true" data-overlap-ok></span>
-          <span class="lg-otp__bar" aria-hidden="true" data-overlap-ok></span>
+          <span class="lg-otp__bar" aria-hidden="true" data-overlap-ok data-repeat></span>
+          <span class="lg-otp__bar" aria-hidden="true" data-overlap-ok data-repeat></span>
+          <span class="lg-otp__bar" aria-hidden="true" data-overlap-ok data-repeat></span>
+          <span class="lg-otp__bar" aria-hidden="true" data-overlap-ok data-repeat></span>
           <span class="lg-otp__check" aria-hidden="true" data-overlap-ok><svg viewBox="0 0 48 48"><path d="M13 25l8 8 15-17"/></svg></span>
         </div>
       </form>

@@ -528,7 +528,9 @@ void main(){
     init();
     const known = panels.find(p => p.el === el);
     if (known) return known.handle; // deux attach du même élément : une seule surface
-    o = { radius: 28, cutTL: 0, cutBR: 0, bezel: 24, scale: 40, aberration: 0.22, frost: 0, legibility: 1, veil: 0.65, stretch: 0.05, layer: 0, ...o };
+    // Sans réglage donné : celui du gabarit de sa classe (surfaces ajoutées après le chargement).
+    const preset = PRESETS.find(([c]) => el.classList.contains(c))?.[1];
+    o = { radius: 28, cutTL: 0, cutBR: 0, bezel: 24, scale: 40, aberration: 0.22, frost: 0, legibility: 1, veil: 0.65, stretch: 0.05, layer: 0, ...preset, ...o };
     el.classList.add('lg');
     if (!ready) el.classList.add('lg--flat');
     const p = { el, o, sx: spr(1), sy: spr(1), need: false, forced: false, read: 0, hold: 0 };
@@ -574,6 +576,9 @@ void main(){
     ['lg-btn--glass', { radius: 999, bezel: 10, scale: 14, stretch: 0.08, layer: 1 }],
     ['lg-otp__cell', { radius: 16, bezel: 10, scale: 14, stretch: 0, layer: 1 }],
     ['lg-modal', { radius: 32, bezel: 30, scale: 46, stretch: 0, layer: 30 }],
+    ['lg-filter', { radius: 999, bezel: 14, scale: 20, stretch: 0 }],
+    ['lg-day', { radius: 24, bezel: 22, scale: 32, stretch: 0 }],
+    ['lg-thread', { radius: 24, bezel: 22, scale: 32, stretch: 0 }],
   ];
 
   function mountDrawer() {
@@ -669,8 +674,9 @@ void main(){
     const root = document.documentElement, label = btn?.dataset || {};
     const nav = document.createElement('nav');
     nav.className = 'lg-tabbar'; nav.setAttribute('aria-label', label.navLabel || 'Menu');
+    const copies = [];
     const make = (a, cls, withName) => {
-      const c = document.createElement('a');
+      const c = document.createElement('a'); copies.push([a, c]);
       c.className = cls; c.href = a.getAttribute('href');
       if (a.hasAttribute('aria-current')) c.setAttribute('aria-current', a.getAttribute('aria-current'));
       c.innerHTML = icon(a.dataset.icon);
@@ -697,6 +703,14 @@ void main(){
     }
     main.after(nav);
     root.classList.add('lg-has-tabbar');
+    // Page affichée qui change sans rechargement (application d'une seule page) : les onglets suivent la barre.
+    const sync = () => {
+      for (const [a, c] of copies) {
+        if (a.hasAttribute('aria-current')) c.setAttribute('aria-current', a.getAttribute('aria-current')); else c.removeAttribute('aria-current');
+      }
+      if (more) { if (rest.some(a => a.hasAttribute('aria-current'))) more.setAttribute('aria-current', 'true'); else more.removeAttribute('aria-current'); }
+    };
+    new MutationObserver(sync).observe(list, { subtree: true, attributes: true, attributeFilter: ['aria-current'] });
     if (!more) return;
     const isOpen = () => more.getAttribute('aria-expanded') === 'true';
     const set = open => {
@@ -786,6 +800,21 @@ void main(){
     });
   }
 
+  /* ---------- Retour d'action ----------
+     Tout ce qui s'actionne répond au toucher : écrasement en ressort (CSS :active) et onde qui part du doigt.
+     Pendant une attente, la page met aria-busy="true" sur le bouton : roue + texte d'attente (CSS). */
+  const PRESSABLE = '.lg-btn, .lg-row, .lg-nav__link, .lg-tabbar__tab, .lg-tabbar__tile, .lg-tabbar__more, .lg-menu-btn, .lg-chip';
+  function mountPress() {
+    addEventListener('pointerdown', e => {
+      const el = e.target.closest?.(PRESSABLE);
+      if (!el || el.disabled || el.getAttribute('aria-disabled') === 'true' || REDUCE) return;
+      const r = el.getBoundingClientRect(), size = Math.max(r.width, r.height) * 2.2;
+      const w = document.createElement('span'); w.className = 'lg-ripple'; w.setAttribute('aria-hidden', 'true');
+      Object.assign(w.style, { width: size + 'px', height: size + 'px', left: e.clientX - r.left - size / 2 + 'px', top: e.clientY - r.top - size / 2 + 'px' });
+      el.append(w); setTimeout(() => w.remove(), 500);
+    }, { passive: true });
+  }
+
   function mountOtp() {
     for (const root of document.querySelectorAll('.lg-otp')) {
       const form = root.querySelector('form'), input = root.querySelector('.lg-otp__input'), stage = root.querySelector('.lg-otp__stage');
@@ -796,14 +825,18 @@ void main(){
       root.querySelector('.lg-otp__demo').hidden = !demo; replay.hidden = !demo;
       let busy = false, goal = [];
       const wait = ms => new Promise(r => setTimeout(r, REDUCE ? 0 : ms));
+      const n = cells.length, cols = n / 2; // 4 cases : carré 2×2 ; 6 cases : 2 lignes de 3
+      input.maxLength = n;
       const paint = () => cells.forEach((c, i) => {
         c.querySelector('.lg-otp__digit').textContent = input.value[i] || '';
         c.classList.toggle('lg-active', !busy && document.activeElement === input && i === input.value.length);
       });
-      // Positions du carré 2×2 (ordre de lecture) et des 4 barres, mesurées sur la mise en page.
+      // Positions de la grille 2 × (n/2) (ordre de lecture) et des barres du tour, mesurées sur la mise en page.
+      // Une barre par espace du pourtour : 4 pour 2×2, 6 pour 2×3.
+      let at = [];
       const geometry = () => {
-        const s = cells[0].offsetWidth, g = s / 2, cx = stage.offsetWidth / 2, cy = stage.offsetHeight / 2, d = (s + g) / 2;
-        const at = [[-d, -d], [d, -d], [-d, d], [d, d]].map(([x, y]) => [cx + x, cy + y]);
+        const s = cells[0].offsetWidth, g = s / 2, cx = stage.offsetWidth / 2, cy = stage.offsetHeight / 2, p = s + g, d = p / 2;
+        at = cells.map((_, i) => [cx + (i % cols - (cols - 1) / 2) * p, cy + (i < cols ? -d : d)]);
         goal = cells.map((c, i) => {
           const r = layoutRect(c), o = layoutRect(stage);
           return [at[i][0] - (r.x - o.x + s / 2), at[i][1] - (r.y - o.y + s / 2)];
@@ -813,15 +846,18 @@ void main(){
           b.dataset.axis = axis;
         };
         // haut : gauche→droite ; droite : haut→bas ; bas : droite→gauche ; gauche : bas→haut
-        place(bars[0], cx - len / 2, cy - d - h / 2, len, h, 'left center', 'X');
-        place(bars[1], cx + d - h / 2, cy - len / 2, h, len, 'center top', 'Y');
-        place(bars[2], cx - len / 2, cy + d - h / 2, len, h, 'right center', 'X');
-        place(bars[3], cx - d - h / 2, cy - len / 2, h, len, 'center bottom', 'Y');
+        const gx = k => cx + (k - (cols - 1) / 2) * p + d; // milieu de l'espace après la colonne k
+        let j = 0;
+        for (let k = 0; k < cols - 1; k++) place(bars[j++], gx(k) - len / 2, cy - d - h / 2, len, h, 'left center', 'X');
+        place(bars[j++], cx + (cols - 1) / 2 * p - h / 2, cy - len / 2, h, len, 'center top', 'Y');
+        for (let k = cols - 2; k >= 0; k--) place(bars[j++], gx(k) - len / 2, cy + d - h / 2, len, h, 'right center', 'X');
+        place(bars[j++], cx - (cols - 1) / 2 * p - h / 2, cy - len / 2, h, len, 'center bottom', 'Y');
       };
-      // Budget (hors attente du serveur) : 0,12 + 0,41 + 4 × 0,22 + 0,3 + 0,15 + 0,5 s ≈ 2,4 s, effets compris.
+      // Budget (hors attente du serveur) : 0,12 + 0,41 + barres (4 × 0,22 ou 6 × 0,15) + 0,3 + 0,15 + 0,5 s ≈ 2,4 s, effets compris.
+      const barSpring = n > 4 ? { stiffness: 2400, damping: 85 } : { stiffness: 1200, damping: 60 };
       const move = (from, to) => spring(from, to, { stiffness: 500, damping: 38 },
         t => cells.forEach((c, i) => { c.style.transform = `translate(${goal[i][0] * t}px,${goal[i][1] * t}px)`; }));
-      const draw = (b, from, to) => spring(from, to, { stiffness: 1200, damping: 60 },
+      const draw = (b, from, to) => spring(from, to, barSpring,
         t => { b.style.transform = `scale${b.dataset.axis}(${Math.max(0, t)})`; });
       const reset = async () => {
         root.classList.remove('lg-otp--ok', 'lg-otp--done');
@@ -833,7 +869,11 @@ void main(){
 
       async function run() {
         busy = true; input.readOnly = true; paint(); show(root, 'busy');
-        const answer = demo ? Promise.resolve('done') : post(action, new FormData(form));
+        // root.lgVerify(code) : vérification fournie par la page (appel d'API) ; sinon envoi du formulaire.
+        // Réponse : true / false, ou un état ('done', 'error', 'limited', 'unavailable'). Une exception = indisponible.
+        const verdict = r => (r === true ? 'done' : r === false ? 'error' : r);
+        const answer = typeof root.lgVerify === 'function' ? Promise.resolve(root.lgVerify(input.value)).then(verdict).catch(() => 'unavailable')
+          : demo ? Promise.resolve('done') : post(action, new FormData(form));
         geometry();
         await wait(120); await move(0, 1);
         for (const b of bars) await draw(b, 0, 1);
@@ -846,9 +886,9 @@ void main(){
         }
         root.classList.add('lg-otp--ok'); await wait(300);
         for (const b of bars) b.style.opacity = '0';
-        const s = cells[0].offsetWidth, mid = (s + s / 2) / 2;
+        const cx = stage.offsetWidth / 2, cy = stage.offsetHeight / 2;
         spring(0, 1, { stiffness: 500, damping: 38 }, t => cells.forEach((c, i) => {
-          const dx = (i % 2 ? -mid : mid) * t, dy = (i < 2 ? mid : -mid) * t, k = Math.max(0, 1 - 0.75 * t);
+          const dx = (cx - at[i][0]) * t, dy = (cy - at[i][1]) * t, k = Math.max(0, 1 - 0.75 * t);
           c.style.transform = `translate(${goal[i][0] + dx}px,${goal[i][1] + dy}px) scale(${k})`;
           c.style.opacity = Math.max(0, 1 - t);
         }));
@@ -856,14 +896,22 @@ void main(){
         root.classList.add('lg-otp--done'); show(root, 'done');
         await spring(0, 1, { stiffness: 500, damping: 30 }, t => { check.style.transform = `scale(${t})`; });
         input.blur();
+        root.dispatchEvent(new CustomEvent('lg-otp-done', { bubbles: true }));
       }
+      // root.lgReset() : retour à l'état de départ, sans animation (nouvelle étape, nouvel affichage).
+      root.lgReset = () => {
+        root.classList.remove('lg-otp--ok', 'lg-otp--done'); show(root, 'idle');
+        for (const b of bars) { b.style.transform = ''; b.style.opacity = ''; }
+        for (const c of cells) { c.style.transform = ''; c.style.opacity = ''; }
+        check.style.transform = ''; busy = false; input.readOnly = false; input.value = ''; paint();
+      };
 
       input.addEventListener('input', () => {
         if (busy) return;
-        input.value = input.value.replace(/\D/g, '').slice(0, 4); paint();
+        input.value = input.value.replace(/\D/g, '').slice(0, n); paint();
         const last = cells[input.value.length - 1]?.querySelector('.lg-otp__digit');
         if (last) spring(0.5, 1, { stiffness: 700, damping: 32 }, v => { last.style.scale = v; });
-        if (input.value.length === 4) run();
+        if (input.value.length === n) run();
       });
       input.addEventListener('focus', paint); input.addEventListener('blur', paint);
       form.addEventListener('submit', e => e.preventDefault());
@@ -918,7 +966,7 @@ void main(){
       const pr = PRESETS.find(([c]) => el.classList.contains(c));
       if (pr) attach(el, pr[1]); else console.warn('[LiquidGlass] surface .lg-glass sans réglage de gabarit', el);
     }
-    mountDrawer(); mountRows(); mountCal(); mountForms(); mountOtp(); mountModal();
+    mountDrawer(); mountRows(); mountCal(); mountForms(); mountOtp(); mountModal(); mountPress();
     return api;
   }
 
